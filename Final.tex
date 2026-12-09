@@ -1,0 +1,829 @@
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools}
+\usepackage{array,microtype,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={A Polynomial Removal Lemma for Induced Four-Cycles},
+pdfsubject={A polynomial bound for induced four-cycle removal and testing}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=0pt,topsep=3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+
+% Lists used for itemized statements.
+\newlist{alist}{enumerate}{1}
+\setlist[alist]{label=\textup{(\alph*)},ref=\textup{(\alph*)},itemsep=0pt,topsep=3pt}
+\newlist{rlist}{enumerate}{1}
+\setlist[rlist]{label=\textup{(\roman*)},ref=\textup{(\roman*)},itemsep=0pt,topsep=3pt}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\stage}[1]{\smallskip\noindent{\bfseries\boldmath #1}}
+
+
+
+\title{A Polynomial Removal Lemma for Induced Four-Cycles}
+\author{
+Yongchun Lu\thanks{\scriptsize\raggedright
+Department of Mathematics, Shanghai University, Shanghai, China.
+Alfr\'ed R\'enyi Institute of Mathematics, Budapest, Hungary.
+Email: \texttt{luyongchun@shu.edu.cn}.}
+\and
+Ao Fan\thanks{\scriptsize\raggedright
+Corresponding author.
+School of Mathematics and Statistics, Zhengzhou University, Zhengzhou, Henan, China.
+Alfr\'ed R\'enyi Institute of Mathematics, Budapest, Hungary.
+Email: \texttt{fanaozzu@163.com}.}
+\and
+Junpeng Zhou\thanks{\scriptsize\raggedright
+School of Mathematics and Statistics, Henan Normal University, Xinxiang 453007, P.R. China.
+Email: \texttt{junpengzhou@shu.edu.cn}.}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $H$ be a graph on at least two vertices. An $n$-vertex graph is $\varepsilon$-far from being induced $H$-free if at least $\varepsilon n^2$ edge additions or deletions are needed to make it induced $H$-free. By the induced removal lemma of Alon, Fischer, Krivelevich and Szegedy~[\emph{Combinatorica} \textbf{20} (2000), 451--476], every such graph contains at least $\delta_H(\varepsilon)n^{|V(H)|}$ induced copies of $H$, where $\delta_H(\varepsilon)>0$ depends only on $H$ and $\varepsilon$. Alon and Shapira~[\emph{Combin. Probab. Comput.} \textbf{15} (2006), 791--805] showed that $\delta_H(\varepsilon)$ can be taken to be polynomial in $\varepsilon$ only if $H$ or its complement is a path on two, three or four vertices or the four-cycle $C_4$. They also proved a polynomial bound for the paths on two and three vertices, and Alon and Fox~[\emph{Combin. Probab. Comput.} \textbf{24} (2015), 646--657] proved one for the path on four vertices. For $C_4$, the only remaining case up to complementation, Gishboliner and Shapira~[\emph{Combinatorica} \textbf{39} (2019), 639--658] obtained an exponential bound and conjectured a polynomial bound.
+
+We prove that every $n$-vertex graph which is $\varepsilon$-far from being induced $C_4$-free contains at least $c\,\varepsilon^{14568}n^4$ induced copies of $C_4$, where $c>0$ is an absolute constant. This settles the conjecture of Gishboliner and Shapira and completes the characterization of the graphs $H$ for which the induced removal lemma admits polynomial bounds. We first reduce the problem to a removal lemma for graphs whose vertex sets can be partitioned into polynomially many cliques. Our main ingredient is a structural lemma showing that, for induced $C_4$-free graphs with such a partition, few edge deletions suffice to simplify the connections between the cliques without creating induced copies of $C_4$. We then combine this lemma with a sampling argument to obtain the desired polynomial bound.
+\end{abstract}
+
+\vspace{-1.6em}
+\begin{quotation}
+\small
+\setlength{\parskip}{0pt}
+\noindent\textbf{2020 MSC.} 05C35, 05C75, 05D40, 68W20.
+
+\noindent\textbf{Keywords.}
+Induced removal lemma, induced four-cycles, polynomial bounds, property testing.
+\end{quotation}
+
+\section{Introduction}\label{sec:introduction}
+
+Szemer\'edi's regularity lemma~\cite{Sz} is one of the most powerful tools in extremal graph theory, and the removal lemma is among its most important consequences. It originated in the work of Ruzsa and Szemer\'edi~\cite{RS}, who proved that every graph on $n$ vertices with $o(n^3)$ triangles can be made triangle-free by deleting $o(n^2)$ edges. This triangle removal lemma solved the $(6,3)$-problem of Brown, Erd\H{o}s and S\'os, and it gave a new proof of Roth's theorem on arithmetic progressions of length three. The same phenomenon occurs for every graph $H$. The graph removal lemma~\cite{ADLRY} states that for every graph $H$ and every $\varepsilon>0$, there is $\delta>0$ such that every $n$-vertex graph from which at least $\varepsilon n^2$ edges must be deleted to make it $H$-free contains at least $\delta n^{|V(H)|}$ copies of $H$. We refer to the survey of Conlon and Fox~\cite{CF} for its history and its many applications.
+
+For induced subgraphs, the problem is more delicate, since destroying all induced copies of $H$ may require adding edges as well as deleting them. A graph is \emph{induced $H$-free} if it contains no induced copy of $H$, and a graph $G$ on $n$ vertices is \emph{$\varepsilon$-far} from being induced $H$-free if at least $\varepsilon n^2$ edges have to be added to $G$ or deleted from $G$ in order to make it induced $H$-free. Alon, Fischer, Krivelevich and Szegedy~\cite{AFKS} developed a strong form of the regularity lemma and used it to prove the induced removal lemma. It asserts that for every graph $H$ and every $\varepsilon>0$ there is $\delta=\delta_H(\varepsilon)>0$ such that every graph on $n$ vertices which is $\varepsilon$-far from being induced $H$-free contains at least $\delta n^{|V(H)|}$ induced copies of $H$. Alon and Shapira~\cite{AS08} later extended this result to arbitrary families of forbidden induced subgraphs, that is, to all hereditary graph properties, which are properties preserved under taking induced subgraphs.
+
+An important question is whether the quantitative bounds in these results can be improved. For every positive integer $k$, let $T(k)$ denote the tower of twos of height $k$, defined by $T(1)=2$ and $T(k)=2^{T(k-1)}$ for $k\ge2$. Let $M(\varepsilon)$ be the least integer such that every sufficiently large graph admits an equitable $\varepsilon$-regular partition into $k$ parts with $\lceil1/\varepsilon\rceil\le k\le M(\varepsilon)$. In the bounds below, we assume that $\varepsilon>0$ is sufficiently small. The constants $c,C>0$ are absolute, while $C_H>0$ depends only on $H$. The standard proof of the regularity lemma~\cite{Sz} gives $M(\varepsilon)\le T(\lceil C\varepsilon^{-5}\rceil)$, whereas Gowers~\cite{Gow} showed that $M(\varepsilon)\ge T(\lfloor c\varepsilon^{-1/16}\rfloor)$. Using the regularity lemma, one can take $\delta$ in the graph removal lemma such that $1/\delta\le T(\lceil C_H\varepsilon^{-C_H}\rceil)$. Fox~\cite{Fox} improved this bound to $1/\delta\le T(\lceil C_H\log(1/\varepsilon)\rceil)$ by giving a new proof which avoids the regularity lemma.
+For the induced removal lemma the situation is even worse. Let $W$ denote the wowzer function, defined by $W(1)=2$ and $W(k)=T(W(k-1))$ for $k\ge2$. The proof in~\cite{AFKS} shows that one can take $\delta$ such that $1/\delta\le W(\lceil C_H\varepsilon^{-C_H}\rceil)$. Conlon and Fox~\cite{CF12} improved this bound to $1/\delta\le T(\lceil C_H\varepsilon^{-6}\rceil)$. On the other hand, using a construction of Behrend~\cite{Beh}, Ruzsa and Szemer\'edi~\cite{RS} showed that for the triangle removal lemma every admissible value of $\delta$ satisfies $1/\delta\ge(1/\varepsilon)^{c\log(1/\varepsilon)}$. Determining the correct order of magnitude in the triangle removal lemma remains a major open problem in extremal combinatorics. It is therefore natural to ask for which graphs $H$ one can take $\delta=c_H\varepsilon^{C_H}$ in the graph removal lemma or the induced removal lemma, where $c_H,C_H>0$ depend only on $H$.
+
+This question is closely related to property testing, an area which goes back to Rubinfeld and Sudan~\cite{RSu} and to Goldreich, Goldwasser and Ron~\cite{GGR}. The basic idea of graph property testing is to distinguish graphs that have a given property from graphs that are far from having it, using only a small number of queries. Let $\mathcal P$ be a graph property, such as being bipartite or induced $H$-free. In the dense graph model introduced in~\cite{GGR}, for a given parameter $0<\varepsilon\le1$, an $n$-vertex graph is said to be $\varepsilon$-far from $\mathcal P$ if at least $\varepsilon n^2$ edge additions or deletions are needed to obtain a graph with property $\mathcal P$. A \emph{tester} for $\mathcal P$ is a randomized algorithm which receives $\varepsilon$ and the number of vertices of an input graph $G$. The algorithm can query whether any chosen pair of vertices of $G$ is adjacent and must eventually accept or reject $G$ based on the information obtained from these queries and its internal randomness. We require that it accepts $G$ with probability at least $2/3$ if $G$ has property $\mathcal P$ and rejects $G$ with probability at least $2/3$ if $G$ is $\varepsilon$-far from $\mathcal P$. No requirement is imposed on the acceptance probability of graphs that fall into neither of these two classes. The above definition allows \emph{two-sided error}, since the tester may err in either case. A tester has \emph{one-sided error} if it accepts every graph with property $\mathcal P$ with probability one.
+
+A central question in property testing is how many queries are needed to distinguish these two classes of graphs. For a fixed graph $H$, consider the following tester for induced $H$-freeness. It repeatedly selects a uniformly random $|V(H)|$-element subset of the input graph $G$ and queries all pairs of vertices in this subset. It rejects $G$ if any of the selected subsets induces a copy of $H$ and accepts $G$ otherwise. Clearly, every induced $H$-free graph is accepted. If $G$ is $\varepsilon$-far from being induced $H$-free, then the induced removal lemma guarantees that each randomly selected subset induces a copy of $H$ with probability at least $\delta_H(\varepsilon)$. Hence, by independently selecting $\lceil(\log 3)/\delta_H(\varepsilon)\rceil$ subsets, the tester rejects $G$ with probability at least $2/3$. This gives a tester with one-sided error which makes $O_H(1/\delta_H(\varepsilon))$ queries, independently of the order of $G$. Graphs on fewer than $|V(H)|$ vertices are accepted without any queries.  More generally, Alon and Shapira~\cite{AS08} proved that, for every hereditary graph property and every fixed $\varepsilon>0$, there is a one-sided tester whose query complexity is independent of the order of the input graph. Following~\cite{AF,AS}, we say that a graph property is \emph{easily testable} if it admits a tester with one-sided error whose number of queries is bounded by a polynomial in $1/\varepsilon$, independently of the order of the input graph. As observed in~\cite{AS}, induced $H$-freeness is easily testable if and only if $1/\delta_H(\varepsilon)$ can be bounded by a polynomial in $1/\varepsilon$. The problem of characterizing the easily testable graph properties was considered by Alon and Fox~\cite{AF} and is discussed in the recent survey of Gishboliner and Shapira~\cite{GS25}.
+
+The first result in this direction is due to Alon~\cite{A02}. He proved that the graph removal lemma admits polynomial bounds if and only if $H$ is bipartite. He then asked for which graphs $H$ the induced removal lemma admits polynomial bounds. This question was taken up by Alon and Shapira~\cite{AS}, who discovered that polynomial bounds are extremely rare. Let $P_k$ and $C_k$ denote the path and the cycle on $k$ vertices, and let $\overline H$ denote the complement of $H$. A set of vertices induces a copy of $H$ in a graph if and only if it induces a copy of $\overline H$ in the complement of this graph. Since complementation also preserves the number of edge modifications needed, the induced removal lemma admits polynomial bounds for $H$ if and only if it admits polynomial bounds for $\overline H$. It is proved in~\cite{AS} that if $H$ is a graph on at least two vertices such that neither $H$ nor $\overline H$ is one of the four graphs $P_2$, $P_3$, $P_4$ and $C_4$, then every tester for induced $H$-freeness, even with two-sided error, makes at least $(1/\varepsilon)^{c\log(1/\varepsilon)}$ queries, where $c>0$ depends only on $H$. In particular, induced $H$-freeness is then not easily testable. On the other hand, it is also shown in~\cite{AS} that induced $P_2$-freeness and induced $P_3$-freeness are easily testable. Thus, up to complementation, only the cases $P_4$ and $C_4$ remained open in~\cite{AS}. Alon and Fox~\cite{AF} then proved that induced $P_4$-freeness is easily testable, leaving only the case of $C_4$ up to complementation.
+
+The problem of deciding whether induced $C_4$-freeness is easily testable was raised explicitly by Alon and Fox~\cite{AF} and by Conlon and Fox~\cite{CF}. This last case turned out to be considerably harder than the other ones. As Gishboliner and Shapira~\cite{GS19} pointed out, in essentially all earlier results with polynomial bounds the graphs with the property in question have regular partitions of polynomial size, whereas there are induced $C_4$-free graphs all of whose regular partitions have tower-type size. Before~\cite{GS19}, the only bound known for $C_4$ was the tower-type bound which holds for every graph $H$. By developing a new approach which avoids the regularity lemma, Gishboliner and Shapira proved in ~\cite{GS19} that one can take $\delta_{C_4}(\varepsilon)=2^{-(1/\varepsilon)^{c}}$ for an absolute constant $c$, and they conjectured that this exponential bound can be improved to a polynomial one. Their conjecture is restated as Conjecture~3.6 in the survey~\cite{GS25}. In related directions, de Joannis de Verclos~\cite{dJV} answered another question from~\cite{GS19} by proving that the property of being chordal, that is, of containing no induced cycle on at least four vertices, is easily testable. For directed graphs, the corresponding characterizations are due to Alon and Shapira~\cite{AS04} in the case of subgraphs, and to Alon and Shapira~\cite{AS} and Gishboliner~\cite{Gis} in the case of induced subgraphs.
+
+In this paper, we prove the conjecture of Gishboliner and Shapira, and thereby settle the last remaining case. To state our result, for a graph $G$ we denote by $I_4(G)$ the number of induced copies of $C_4$ in $G$, that is, the number of four-element sets $T\subseteq V(G)$ such that the subgraph of $G$ induced by $T$ is isomorphic to $C_4$. We denote by $\tau_4(G)$ the minimum number of edges which have to be added to $G$ or deleted from $G$ in order to make it induced $C_4$-free. Thus, a graph $G$ on $n\ge1$ vertices is $\varepsilon$-far from being induced $C_4$-free if and only if $\tau_4(G)\ge\varepsilon n^2$.
+
+\begin{theorem}\label{thm:main}
+There is an absolute constant $c>0$ such that the following holds for every $0<\varepsilon\le1$. If $G$ is a graph on $n\ge1$ vertices with $\tau_4(G)\ge\varepsilon n^2$, then
+\begin{equation}\label{eq:main}
+ I_4(G)\ge c\,\varepsilon^{14568}n^4 .
+\end{equation}
+\end{theorem}
+
+By Theorem~\ref{thm:main}, if $G$ is $\varepsilon$-far from being induced $C_4$-free, then a uniformly random four-element subset of $V(G)$ induces a copy of $C_4$ with probability at least $c\,\varepsilon^{14568}$. By independent repetition, we obtain the following corollary.
+
+\begin{corollary}\label{cor:tester}
+For every $0<\varepsilon\le1$, induced $C_4$-freeness has a tester with one-sided error which makes $O(\varepsilon^{-14568})$ queries. In particular, induced $C_4$-freeness is easily testable.
+\end{corollary}
+
+Together with the earlier results in~\cite{AF,AS}, Corollary~\ref{cor:tester} answers the question of Alon~\cite{A02} completely.
+
+\begin{corollary}\label{cor:char}
+Let $H$ be a graph on at least two vertices. Then induced $H$-freeness is easily testable if and only if $H$ or $\overline H$ is one of the graphs $P_2$, $P_3$, $P_4$ and $C_4$.
+\end{corollary}
+
+We now outline the proof of Theorem~\ref{thm:main}. Following the approach of Gishboliner and Shapira (see Lemmas~3.3 and~3.6 of~\cite{GS19}), we show that a graph with few induced copies of $C_4$ can be turned into a graph whose vertex set is partitioned into cliques and one independent set by changing few edges. The number of cliques is bounded by a polynomial in $1/\varepsilon$. The independent set can be dealt with using Lemma~\ref{lem:trans} (see also Lemma~4.1 of~\cite{GS19}). The main difficulty lies in the edges between different cliques. To overcome this difficulty, we prove the following removal lemma for graphs whose vertex set is partitioned into cliques.
+
+\begin{theorem}\label{thm:cover}
+There is an absolute constant $c_1\in(0,1]$ such that the following holds for every integer $k\ge1$ and every $0<\xi\le1$. If $G$ is a graph on $n$ vertices whose vertex set can be partitioned into at most $k$ cliques and $\tau_4(G)\ge\xi n^2$, then
+\[
+ I_4(G)\ge c_1(\xi/k)^{201}n^4 .
+\]
+\end{theorem}
+
+The bound in Theorem~\ref{thm:cover} is polynomial in both $\xi$ and $1/k$. Since the reduction described above bounds $k$ and $1/\xi$ by polynomials in $1/\varepsilon$, Theorem~\ref{thm:main} follows.
+
+
+
+The rest of the paper is organized as follows. In Section~\ref{sec:prelim} we introduce notation and prove two lemmas which are used to reduce Theorem~\ref{thm:main} to Theorem~\ref{thm:cover}. Section~\ref{sec:structure} contains the structural results on induced $C_4$-free graphs whose vertex set is partitioned into cliques. Theorem~\ref{thm:cover} is proved in Section~\ref{sec:cover}, and Theorem~\ref{thm:main} is deduced from it in Section~\ref{sec:proofs}. In Section~\ref{sec:remarks} we discuss the exponent in Theorem~\ref{thm:main}, show that the constant three in Lemma~\ref{lem:three} is best possible, and mention some open problems.
+
+
+\section{Preliminaries}\label{sec:prelim}
+
+All graphs in this paper are finite and simple. Let $F$ be a graph. We write $V(F)$ and $E(F)$ for its vertex set and its edge set, $\overline F$ for its complement, $F[T]$ for the subgraph induced by a set $T\subseteq V(F)$, and $F-T$ for $F[V(F)\setminus T]$. An unordered pair $\{u,v\}$ of distinct vertices is written as $uv$, and it is called a \emph{non-edge} of $F$ if $uv\in E(\overline F)$. For $T\subseteq V(F)$ we denote by $m_F(T)$ the number of non-edges of $F$ with both ends in $T$. The neighborhood of a vertex $v$ is denoted by $N_F(v)$, and the common neighborhood $N_F(u)\cap N_F(v)$ of two vertices $u$ and $v$ by $N_F(u,v)$. A \emph{clique} is a set of pairwise adjacent vertices, and an \emph{independent set} is a set of pairwise non-adjacent vertices.
+
+An \emph{induced copy} of a graph $H$ in $F$ is a set $T\subseteq V(F)$ such that $F[T]$ is isomorphic to $H$, and we then say that $T$ \emph{induces} a copy of $H$. We say that three vertices $b,c,d$ \emph{induce a path in this order}, or that $b,c,d$ is an \emph{induced path}, if $bc$ and $cd$ are edges and $bd$ is a non-edge. Similarly, four vertices $w,x,y,z$ \emph{induce a $C_4$ in this order} if $wx$, $xy$, $yz$ and $zw$ are edges and $wy$ and $xz$ are non-edges. The quantities $I_4(F)$ and $\tau_4(F)$ were defined in the introduction, and we denote by $P(F)$ the number of induced copies of $P_3$ in $F$. For a positive integer $p$ we write $[p]=\{1,\dots,p\}$. All logarithms are natural.
+
+We shall use the following simple property of induced copies of $C_4$ several times.
+
+\begin{proposition}\label{prop:distinguish}
+Let $x$ and $y$ be adjacent vertices of an induced copy of $C_4$ in a graph $F$. Then each of the other two vertices of this copy is adjacent to exactly one of $x$ and $y$. In particular, $N_F(x)\setminus\{y\}\ne N_F(y)\setminus\{x\}$.
+\end{proposition}
+
+\begin{proof}
+Let $z$ and $w$ be the other two vertices of the copy, where the notation is chosen in such a way that $x,y,z,w$ induce a $C_4$ in this order. Then $z$ is adjacent to $y$ and not adjacent to $x$, and $w$ is adjacent to $x$ and not adjacent to $y$.
+\end{proof}
+
+A \emph{clique blow-up} of a graph $U$ is a graph obtained from $U$ by replacing every vertex $v$ by a clique $Q_v$, which may be empty, and by joining every vertex of $Q_u$ to every vertex of $Q_v$ whenever $uv\in E(U)$. Proposition~\ref{prop:distinguish} has the following consequence.
+
+\begin{proposition}\label{prop:blowup}
+Every clique blow-up of an induced $C_4$-free graph is induced $C_4$-free.
+\end{proposition}
+
+\begin{proof}
+Let $F$ be a clique blow-up of a graph $U$ in which every vertex $v$ of $U$ is replaced by a clique $Q_v$. Two vertices in the same set $Q_v$ are adjacent and have the same neighbors among the other vertices of $F$. By Proposition~\ref{prop:distinguish}, an induced copy of $C_4$ in $F$ contains at most one vertex of each set $Q_v$, and so it corresponds to an induced copy of $C_4$ in $U$. Hence $F$ is induced $C_4$-free whenever $U$ is.
+\end{proof}
+
+We also need two counting identities. An induced copy of $P_3$ in $F$ consists of a non-edge $uv$ and a vertex of $N_F(u,v)$. An induced copy of $C_4$ consists of a non-edge $uv$ and a non-edge with both ends in $N_F(u,v)$, and it arises in this way from each of its two non-edges. Therefore
+\begin{equation}\label{eq:c4-common-neighbors}
+ \sum_{uv\in E(\overline F)}|N_F(u,v)|=P(F),\qquad
+ \sum_{uv\in E(\overline F)}m_F(N_F(u,v))=2I_4(F).
+\end{equation}
+
+Our first lemma shows that a dense graph contains either many induced copies of $C_4$ or a large set which spans few non-edges.
+
+\begin{lemma}\label{lem:extract}
+Let $0<\alpha\le1/2$ and $0<\gamma\le1$, and let $F$ be a graph on $r\ge1$ vertices with at least $\alpha r^2$ edges. Then at least one of the following holds.
+\begin{alist}
+\item\label{ext:a} $I_4(F)\ge 2^{-47}\gamma^2\alpha^{12}r^4$.
+\item\label{ext:b} There is a set $T\subseteq V(F)$ with $|T|\ge2^{-14}\alpha^4r$ and $m_F(T)\le\gamma|T|^2$.
+\end{alist}
+\end{lemma}
+
+\begin{proof}
+We distinguish two cases according to the number of induced copies of $P_3$ in $F$. If there are many of them, then we look for the set $T$ among the common neighborhoods of their ends. If there are few, then the neighborhood of a suitable vertex spans few non-edges, and we look for $T$ inside this neighborhood.
+
+Suppose first that $P(F)\ge2^{-14}\alpha^4r^3$. Since $F$ has at most $r^2/2$ non-edges, the non-edges $uv$ with $|N_F(u,v)|<2^{-14}\alpha^4r$ contribute at most $2^{-15}\alpha^4r^3$ to the first sum in~\eqref{eq:c4-common-neighbors}. Each of the other non-edges contributes at most $r$. Hence there are at least $2^{-15}\alpha^4r^2$ non-edges $uv$ with $|N_F(u,v)|\ge2^{-14}\alpha^4r$. If $m_F(N_F(u,v))\le\gamma|N_F(u,v)|^2$ for one of them, then~\ref{ext:b} holds with $T=N_F(u,v)$. Otherwise the second identity in~\eqref{eq:c4-common-neighbors} gives
+\[
+ 2I_4(F)\ge 2^{-15}\alpha^4r^2\cdot\gamma\bigl(2^{-14}\alpha^4r\bigr)^2=2^{-43}\gamma\alpha^{12}r^4,
+\]
+and~\ref{ext:a} holds as $\gamma\le1$.
+
+Suppose now that $P(F)<2^{-14}\alpha^4r^3$. At least $\alpha r$ vertices of $F$ have degree at least $\alpha r$, as otherwise the sum of all degrees would be less than $\alpha r\cdot r+r\cdot\alpha r$, which is at most $2|E(F)|$. Moreover, every induced copy of $P_3$ has a unique middle vertex, and so the numbers $m_F(N_F(w))$, summed over all $w\in V(F)$, give $P(F)$. Hence some vertex $w$ of degree at least $\alpha r$ satisfies $m_F(N_F(w))\le P(F)/(\alpha r)<2^{-14}\alpha^3r^2$. Let $L=N_F(w)$. Then
+\begin{equation}\label{eq:L}
+ |L|\ge\alpha r,\qquad m_F(L)<2^{-14}\alpha^3r^2\le|L|^2/128.
+\end{equation}
+Let $T_0$ be the set of all vertices $v\in L$ which have at most $|L|/4$ non-neighbors in $L\setminus\{v\}$. The numbers of non-neighbors of $v$ in $L\setminus\{v\}$, summed over all $v\in L$, give $2m_F(L)$, which is less than $|L|^2/64$ by~\eqref{eq:L}. Hence fewer than $|L|/16$ vertices of $L$ lie outside $T_0$, and
+\begin{equation}\label{eq:T0}
+ |T_0|\ge|L|/2\ge\alpha r/2\ge2^{-14}\alpha^4r.
+\end{equation}
+If $m_F(T_0)\le\gamma|T_0|^2$, then~\ref{ext:b} holds with $T=T_0$. So assume that $m_F(T_0)>\gamma|T_0|^2\ge\gamma|L|^2/4$, and consider a non-edge $uv$ with $u,v\in T_0$. A vertex of $L$ which is not a common neighbor of $u$ and $v$ is a non-neighbor of $u$ in $L\setminus\{u\}$ or a non-neighbor of $v$ in $L\setminus\{v\}$, and so there are at most $|L|/2$ such vertices. Thus $|N_F(u,v)\cap L|\ge|L|/2$, which is at least $2^{-14}\alpha^4r$ by~\eqref{eq:T0}. If $m_F(N_F(u,v)\cap L)\le\gamma|N_F(u,v)\cap L|^2$ for some such non-edge $uv$, then~\ref{ext:b} holds with $T=N_F(u,v)\cap L$. Otherwise $m_F(N_F(u,v))>\gamma|L|^2/4$ for each of the more than $\gamma|L|^2/4$ non-edges $uv$ with $u,v\in T_0$, and the second identity in~\eqref{eq:c4-common-neighbors} together with~\eqref{eq:L} gives
+\[
+ 2I_4(F)\ge\bigl(\gamma|L|^2/4\bigr)^2\ge\gamma^2\alpha^4r^4/16 .
+\]
+Thus~\ref{ext:a} holds in this case.
+\end{proof}
+
+We remark that, in the second case of this proof, a suitable set $L$ can also be obtained from the inequality $\tau(F)^2\le |V(F)|P(F)$ of Lu, Fan and Kang~\cite{FKL}, which sharpens an inequality of Goldreich and Ron~\cite{GR}. Here $\tau(F)$ denotes the minimum number of edges which have to be added to $F$ or deleted from $F$ in order to obtain a vertex-disjoint union of complete graphs. Let $F'$ be such a graph with $|E(F)\triangle E(F')|=\tau(F)$. By the above inequality, we have $\tau(F)<2^{-7}\alpha^2r^2$. Let $L$ be the vertex set of a largest component of $F'$. Since $r|L|/2\ge |E(F')|>\alpha r^2-2^{-7}\alpha^2r^2\ge\alpha r^2/2$, we have $|L|\ge\alpha r$. Moreover, $m_F(L)\le\tau(F)<2^{-7}\alpha^2r^2\le |L|^2/128$. The rest of the second case uses only $|L|\ge\alpha r$ and $m_F(L)\le |L|^2/128$.
+
+Our second lemma deals with graphs in which some independent set meets all induced copies of $C_4$.
+
+\begin{lemma}\label{lem:trans}
+Let $K=2+2^{3/2}$. Let $G$ be a graph on $n$ vertices, and suppose that there is an independent set of $G$ which meets every induced copy of $C_4$ in $G$. Then
+\[
+ \tau_4(G)\le K n^{4/3} I_4(G)^{1/6}.
+\]
+\end{lemma}
+
+\begin{proof}
+We may assume that $I_4(G)\ge1$. We first delete a few edges at each vertex of a suitable independent set in such a way that the neighborhood of this vertex becomes a clique, which destroys all induced copies of $C_4$. We then bound the number of deleted edges in terms of $I_4(G)$.
+
+By assumption, we can choose one vertex from each induced copy of $C_4$ in $G$ in such a way that the set $S$ of all chosen vertices is independent. Let $X=V(G)\setminus S$. Then the graph $G[X]$ is induced $C_4$-free. Moreover,
+\begin{equation}\label{eq:S}
+ |S|\le\min\{n,I_4(G)\},\qquad N_G(y)\subseteq X\ \text{ for every } y\in S ,
+\end{equation}
+where the second statement holds since $S$ is independent.
+For each $y\in S$ let $M_y$ be a maximal matching in $\overline G[N_G(y)]$, and let $G'$ be the graph obtained from $G$ by deleting, for every $y\in S$, the $2|M_y|$ edges which join $y$ to the vertices covered by $M_y$. We claim that $G'$ is induced $C_4$-free. Indeed, the graph $G'[X]=G[X]$ is induced $C_4$-free and $S$ is independent in $G'$, so every induced copy of $C_4$ in $G'$ would contain a vertex $y\in S$ and two non-adjacent neighbors of $y$ in $G'$. However, the neighbors of $y$ in $G'$ are the vertices of $N_G(y)$ which are not covered by $M_y$, and they form a clique since $M_y$ is maximal. Hence
+\begin{equation}\label{eq:trans-cost}
+ \tau_4(G)\le2\sum_{y\in S}|M_y| .
+\end{equation}
+
+We next bound $|M_y|$ for a fixed $y\in S$. For any two edges $uu'$ and $vv'$ of $M_y$, at least one of the pairs $uv$, $uv'$, $u'v$ and $u'v'$ is a non-edge of $G$. Otherwise $u,v,u',v'$ would induce a $C_4$ in this order, which is impossible since these four vertices lie in $X$ by~\eqref{eq:S}. The non-edges obtained in this way from different pairs of edges of $M_y$ are distinct, and none of them belongs to $M_y$. Therefore $m_G(N_G(y))\ge|M_y|+\binom{|M_y|}{2}\ge|M_y|^2/2$, and~\eqref{eq:trans-cost} and the Cauchy--Schwarz inequality give
+\begin{equation}\label{eq:trans-cs}
+ \tau_4(G)\le2\sum_{y\in S}\bigl(2m_G(N_G(y))\bigr)^{1/2}
+       \le 2\left(2|S|\sum_{y\in S}m_G(N_G(y))\right)^{1/2} .
+\end{equation}
+
+It remains to bound the sum on the right-hand side of~\eqref{eq:trans-cs}. For a non-edge $uv$ of $G[X]$ let $t_{uv}=|N_G(u,v)\cap S|$. Counting in two ways the pairs which consist of a vertex $y\in S$ and a non-edge $uv$ of $G$ with $u,v\in N_G(y)$, we obtain
+\begin{equation}\label{eq:trans-double}
+ \sum_{y\in S}m_G(N_G(y))=\sum_{uv\in E(\overline G[X])}t_{uv} .
+\end{equation}
+Moreover, any two vertices of $N_G(u,v)\cap S$ induce a copy of $C_4$ together with $u$ and $v$, and different non-edges $uv$ of $G[X]$ give different copies. Thus
+\begin{equation}\label{eq:trans-pairs}
+ \sum_{uv\in E(\overline G[X])}\binom{t_{uv}}2\le I_4(G) .
+\end{equation}
+Every integer $t\ge0$ satisfies $t\le1+\left(2\binom t2\right)^{1/2}$, and $G[X]$ has at most $n^2/2$ non-edges. Hence~\eqref{eq:trans-double}, \eqref{eq:trans-pairs} and the Cauchy--Schwarz inequality give
+\[
+ \sum_{y\in S}m_G(N_G(y))\le\frac{n^2}2+\sum_{uv\in E(\overline G[X])}\left(2\binom{t_{uv}}2\right)^{1/2}
+ \le\frac{n^2}2+nI_4(G)^{1/2} .
+\]
+Substituting this bound into~\eqref{eq:trans-cs} and using $(a+b)^{1/2}\le a^{1/2}+b^{1/2}$ for $a,b\ge0$, we get
+\[
+ \tau_4(G)\le 2n|S|^{1/2}+2(2n|S|)^{1/2}\,I_4(G)^{1/4}.
+\]
+Finally, since $|S|\le\min\{n,I_4(G)\}$ by~\eqref{eq:S}, we have
+\[
+n|S|^{1/2}=n|S|^{1/3}|S|^{1/6}\le n^{4/3}I_4(G)^{1/6}.
+\]
+Moreover, since $|S|\le n$ and $I_4(G)\le n^4$, we have
+\[
+(n|S|)^{1/2}\,I_4(G)^{1/4}\le nI_4(G)^{1/4}\le n^{4/3}I_4(G)^{1/6}.
+\]
+This completes the proof.
+\end{proof}
+
+
+\section{Induced \texorpdfstring{$C_4$}{C4}-free graphs partitioned into cliques}\label{sec:structure}
+
+In this section, we study the edges between the parts of an induced $C_4$-free graph whose vertex set is partitioned into cliques. Our first goal is to show that few edges can be deleted in such a way that the vertices of each part have only a bounded number of distinct neighborhoods in every other part (Lemma~\ref{lem:round}). Our second goal is to show that, given bounds on the number of parts and on the number of distinct neighborhoods from any part to any other, all induced $C_4$-free graphs satisfying these bounds are clique blow-ups of a single graph (Lemma~\ref{lem:template}).
+
+Throughout the section, $H$ denotes an induced $C_4$-free graph and $A$ denotes a clique of $H$, and for $x\in V(H)\setminus A$ we write $S_x=N_H(x)\cap A$. We begin with a criterion which tells us how the sets $S_x$ can be changed without creating an induced copy of $C_4$.
+
+\begin{lemma}\label{lem:char}
+For every $x\in V(H)\setminus A$ let $T_x$ be a subset of $A$, and let $H'$ be the graph obtained from $H$ by changing the edges between $A$ and $V(H)\setminus A$ in such a way that $N_{H'}(x)\cap A=T_x$ for every $x\in V(H)\setminus A$. Then $H'$ is induced $C_4$-free if and only if the following two conditions hold.
+\begin{rlist}
+\item\label{char:i} If $x,y\in V(H)\setminus A$ are adjacent, then $T_x\subseteq T_y$ or $T_y\subseteq T_x$.
+\item\label{char:ii} If $b,c,d\in V(H)\setminus A$ induce a path in this order, then $T_b\cap T_d\subseteq T_c$.
+\end{rlist}
+\end{lemma}
+
+\begin{proof}
+The graphs $H'-A$ and $H-A$ coincide, and they are induced $C_4$-free. Moreover, an induced copy of $C_4$ contains at most two vertices of the clique $A$. Hence every induced copy of $C_4$ in $H'$ has either two vertices or one vertex in $A$. We show that copies of the first kind exist if and only if~\ref{char:i} fails, and that copies of the second kind exist if and only if~\ref{char:ii} fails.
+
+Consider an induced copy of $C_4$ in $H'$ with two vertices $u,v\in A$ and two vertices $x,y\notin A$. Since $uv$ is an edge, so is $xy$, and we may assume that $ux$ and $vy$ are the other two edges. Then $u\in T_x\setminus T_y$ and $v\in T_y\setminus T_x$, so~\ref{char:i} fails. Conversely, if~\ref{char:i} fails for two adjacent vertices $x$ and $y$, then for any $u\in T_x\setminus T_y$ and $v\in T_y\setminus T_x$ the vertices $u,x,y,v$ induce a $C_4$ in $H'$ in this order.
+
+Consider now an induced copy of $C_4$ in $H'$ with exactly one vertex $u\in A$. Its other three vertices induce a path $b,c,d$ in $H-A$ such that $u$ is adjacent to $b$ and $d$ and not adjacent to $c$. Thus $u\in(T_b\cap T_d)\setminus T_c$, and~\ref{char:ii} fails. Conversely, if~\ref{char:ii} fails for an induced path $b,c,d$, then every $u\in(T_b\cap T_d)\setminus T_c$ induces a copy of $C_4$ in $H'$ together with $b$, $c$ and $d$.
+\end{proof}
+
+Applying Lemma~\ref{lem:char} to the sets $S_x$ themselves, we obtain two basic properties of these sets. We state them together with a simple property of two disjoint cliques, since these three statements will be used many times.
+
+\begin{proposition}\label{prop:basic}
+The following statements hold.
+\begin{alist}
+\item\label{basic:a} If $x,y\in V(H)\setminus A$ are adjacent, then $S_x\subseteq S_y$ or $S_y\subseteq S_x$. Consequently, for every clique $X$ of $H$ which is disjoint from $A$, the sets $S_x$ with $x\in X$ form a chain under inclusion.
+\item\label{basic:b} If $b,c,d$ is an induced path in $H-A$, then $S_b\cap S_d\subseteq S_c$.
+\item\label{basic:c} Let $X$ and $Y$ be disjoint cliques of $H$, and let $x,x'\in X$ and $y,y'\in Y$. If $xy$ and $x'y'$ are edges and $xy'$ is a non-edge, then $x'y$ is an edge.
+\end{alist}
+\end{proposition}
+
+\begin{proof}
+If we take $T_x=S_x$ in Lemma~\ref{lem:char}, then $H'=H$ is induced $C_4$-free. Hence conditions~\ref{char:i} and~\ref{char:ii} of Lemma~\ref{lem:char} hold for the sets $S_x$, which gives~\ref{basic:a} and~\ref{basic:b}. To prove~\ref{basic:c}, note that the assumptions imply that $x\ne x'$ and $y\ne y'$. If $x'y$ were a non-edge, then $x,y,y',x'$ would induce a $C_4$ in this order.
+\end{proof}
+
+Let $b,c,d$ be an induced path in $H-A$ such that neither $S_b$ nor $S_d$ is contained in $S_c$. Then $S_c$ is a proper subset of both $S_b$ and $S_d$ by Proposition~\ref{prop:basic}\ref{basic:a}, and together with Proposition~\ref{prop:basic}\ref{basic:b} this gives
+\begin{equation}\label{eq:proper}
+ S_c=S_b\cap S_d,\qquad S_c\subsetneq S_b,\qquad S_c\subsetneq S_d.
+\end{equation}
+In this case we call $S_c$ a \emph{proper intersection} in $A$, and we say that it is \emph{given} by the path $b,c,d$. Note that, by~\eqref{eq:proper}, neither of the sets $S_b$ and $S_d$ contains the other.
+
+Proper intersections are the reason why the sets $S_x$ cannot be changed freely. However, if every set $S_x$ is replaced by a subset in such a way that the inclusions between these sets are preserved and all proper intersections are kept unchanged, then the two conditions of Lemma~\ref{lem:char} remain valid, and this is how we shall prove Lemma~\ref{lem:one-part}. Our aim is therefore to show that, for each ordered triple $(B,C,D)$ of parts other than $A$, allowing repetitions, at most three distinct proper intersections are given by paths $b,c,d$ with $b\in B$, $c\in C$ and $d\in D$ (Lemma~\ref{lem:three}). We first compare two such paths.
+
+\begin{lemma}\label{lem:two-paths}
+Let $B$, $C$ and $D$ be cliques of $H$ such that $A$, $B$, $C$ and $D$ are pairwise disjoint. For $i\in\{1,2\}$ let $b_i,c_i,d_i$ be an induced path with $b_i\in B$, $c_i\in C$ and $d_i\in D$ which gives a proper intersection in $A$. If $S_{c_1}\subsetneq S_{c_2}$, then the following statements hold.
+\begin{alist}
+\item\label{two:a} Neither $S_{b_1}$ nor $S_{d_1}$ properly contains $S_{c_2}$.
+\item\label{two:b} At least one of $S_{b_1}$ and $S_{d_1}$ is contained in $S_{c_2}$.
+\item\label{two:c} If $S_{b_1}\subsetneq S_{c_2}$, then $S_{d_1}\subsetneq S_{c_2}$ and $c_2d_1$ is an edge. If $S_{d_1}\subsetneq S_{c_2}$, then $S_{b_1}\subsetneq S_{c_2}$ and $c_2b_1$ is an edge.
+\end{alist}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:proper}, for $i\in\{1,2\}$ we have
+\begin{equation}\label{eq:paths-i}
+ S_{c_i}=S_{b_i}\cap S_{d_i},\qquad S_{c_i}\subsetneq S_{b_i},\qquad S_{c_i}\subsetneq S_{d_i}.
+\end{equation}
+The assumptions of the lemma remain valid if we exchange $B$ with $D$ and $b_i$ with $d_i$ for $i\in\{1,2\}$. We refer to this fact as symmetry.
+
+We first prove~\ref{two:a}. Suppose that $S_{c_2}\subsetneq S_{b_1}$. We shall show that $b_1,c_1,d_2$ is then an induced path, which leads to a contradiction with Proposition~\ref{prop:basic}\ref{basic:b}. As $S_{c_1}\subsetneq S_{c_2}$, there is a vertex $a\in S_{c_2}\setminus S_{c_1}$, and by~\eqref{eq:paths-i} there is a vertex $w\in S_{d_1}\setminus S_{b_1}$. Then $a\in S_{b_1}$, and so $a\notin S_{d_1}$ by~\eqref{eq:paths-i}, while $w\notin S_{c_2}$. Thus neither of the sets $S_{c_2}$ and $S_{d_1}$ contains the other, and $c_2d_1$ is a non-edge by Proposition~\ref{prop:basic}\ref{basic:a}. Applying Proposition~\ref{prop:basic}\ref{basic:c} to the edges $c_2d_2$ and $c_1d_1$ and to this non-edge, we see that $c_1d_2$ is an edge. Next, $a\in S_{d_2}\setminus S_{d_1}$ by~\eqref{eq:paths-i}. Since the sets $S_x$ with $x\in D$ form a chain, this gives $S_{d_1}\subsetneq S_{d_2}$, and so $w\in S_{d_2}\setminus S_{b_1}$. Similarly, one of the sets $S_{b_1}$ and $S_{b_2}$ contains the other, and both of them properly contain $S_{c_2}$. Hence there is a vertex $u\in(S_{b_1}\cap S_{b_2})\setminus S_{c_2}$, and $u\notin S_{d_2}$ by~\eqref{eq:paths-i}. Thus $u\in S_{b_1}\setminus S_{d_2}$ and $w\in S_{d_2}\setminus S_{b_1}$, and $b_1d_2$ is a non-edge by Proposition~\ref{prop:basic}\ref{basic:a}. It follows that $b_1,c_1,d_2$ is an induced path, and Proposition~\ref{prop:basic}\ref{basic:b} gives $S_{b_1}\cap S_{d_2}\subseteq S_{c_1}$. However, $S_{c_2}\subseteq S_{b_1}\cap S_{d_2}$, which contradicts the assumption $S_{c_1}\subsetneq S_{c_2}$. By symmetry, $S_{d_1}$ does not properly contain $S_{c_2}$ either.
+
+We now prove~\ref{two:b}. If $c_1$ were adjacent to both $b_2$ and $d_2$, then $b_2,c_1,d_2$ would be an induced path, and Proposition~\ref{prop:basic}\ref{basic:b} and~\eqref{eq:paths-i} would give $S_{c_2}=S_{b_2}\cap S_{d_2}\subseteq S_{c_1}$, a contradiction. Hence $c_1b_2$ or $c_1d_2$ is a non-edge. If $c_1b_2$ is a non-edge, then Proposition~\ref{prop:basic}\ref{basic:c}, applied to the edges $c_1b_1$ and $c_2b_2$ and to this non-edge, shows that $c_2b_1$ is an edge. Then one of the sets $S_{c_2}$ and $S_{b_1}$ contains the other by Proposition~\ref{prop:basic}\ref{basic:a}, and $S_{b_1}\subseteq S_{c_2}$ by~\ref{two:a}. Similarly, if $c_1d_2$ is a non-edge, then $c_2d_1$ is an edge and $S_{d_1}\subseteq S_{c_2}$.
+
+It remains to prove~\ref{two:c}. By symmetry it suffices to prove its first statement, so suppose that $S_{b_1}\subsetneq S_{c_2}$. Since $S_{c_2}\subsetneq S_{b_2}$ by~\eqref{eq:paths-i}, the vertices $b_1$ and $b_2$ are distinct, and hence adjacent. If $b_1d_2$ were an edge, then $b_2,b_1,d_2$ would be an induced path, and Proposition~\ref{prop:basic}\ref{basic:b} would give $S_{c_2}=S_{b_2}\cap S_{d_2}\subseteq S_{b_1}$, a contradiction. Hence $b_1d_2$ is a non-edge. If $c_1d_2$ were an edge, then $b_1,c_1,d_2$ would be an induced path. As $S_{b_1}\subseteq S_{c_2}\subseteq S_{d_2}$, we would obtain $S_{b_1}=S_{b_1}\cap S_{d_2}\subseteq S_{c_1}$ from Proposition~\ref{prop:basic}\ref{basic:b}, contrary to~\eqref{eq:paths-i}. Hence $c_1d_2$ is a non-edge, and Proposition~\ref{prop:basic}\ref{basic:c}, applied to the edges $c_1d_1$ and $c_2d_2$ and to this non-edge, shows that $c_2d_1$ is an edge. By Proposition~\ref{prop:basic}\ref{basic:a}, one of the sets $S_{c_2}$ and $S_{d_1}$ contains the other. If $S_{c_2}\subseteq S_{d_1}$, then $S_{b_1}\subseteq S_{d_1}$, which is impossible by~\eqref{eq:paths-i}. Therefore $S_{d_1}\subsetneq S_{c_2}$.
+\end{proof}
+
+The following lemma is the key to our approach.
+
+\begin{lemma}\label{lem:three}
+Let $H$ be an induced $C_4$-free graph whose vertex set is partitioned into cliques, and let $A$ be one of the parts. Fix an ordered triple $(B,C,D)$ of parts other than $A$, allowing repetitions. Then at most three distinct proper intersections in $A$ are given by induced paths $b,c,d$ with $b\in B$, $c\in C$ and $d\in D$.
+\end{lemma}
+
+\begin{proof}
+We first reduce the lemma to the case in which $B$, $C$ and $D$ are pairwise disjoint. Let $H^*$ be the clique blow-up of $H$ in which every vertex $x\notin A$ is replaced by a clique which consists of three copies $x^1,x^2,x^3$ of $x$, and every vertex of $A$ is replaced by itself. Then $H^*$ is induced $C_4$-free by Proposition~\ref{prop:blowup}. Let $B^*$ be the set of the first copies of the vertices of $B$, let $C^*$ be the set of the second copies of the vertices of $C$, and let $D^*$ be the set of the third copies of the vertices of $D$. These are pairwise disjoint cliques of $H^*$ which are disjoint from $A$. If $b,c,d$ is an induced path in $H$ with $b\in B$, $c\in C$ and $d\in D$, then $b^1,c^2,d^3$ is an induced path in $H^*$ whose vertices have the same neighborhoods in $A$ as $b$, $c$ and $d$. Hence every proper intersection given by a path as in the lemma is also a proper intersection in $H^*$ given by a path with vertices in $B^*$, $C^*$ and $D^*$. Therefore it suffices to prove the following statement. If $A$, $B$, $C$ and $D$ are pairwise disjoint cliques of an induced $C_4$-free graph $H$, then at most three distinct proper intersections in $A$ are given by induced paths $b,c,d$ with $b\in B$, $c\in C$ and $d\in D$.
+
+Let $A$, $B$, $C$ and $D$ be pairwise disjoint cliques of $H$, and let $h$ be the number of distinct proper intersections given by such paths. Suppose for a contradiction that $h\ge4$. For each $i\in[h]$, choose an induced path $b_i,c_i,d_i$ giving one of these intersections, so that the sets $S_{c_1},\dots,S_{c_h}$ are distinct. Since $c_1,\dots,c_h\in C$, these sets form a chain by Proposition~\ref{prop:basic}\ref{basic:a}. After reordering the paths, we may assume that
+\begin{equation}\label{eq:order}
+ S_{c_1}\subsetneq S_{c_2}\subsetneq\dots\subsetneq S_{c_h}.
+\end{equation}
+Thus Lemma~\ref{lem:two-paths} can be applied to the paths $b_i,c_i,d_i$ and $b_j,c_j,d_j$ for all $1\le i<j\le h$.
+
+By Lemma~\ref{lem:two-paths}\ref{two:b}, applied to the first and the second path, at least one of $S_{b_1}$ and $S_{d_1}$ is contained in $S_{c_2}$. Exchanging $B$ with $D$ and $b_i$ with $d_i$ for every $i\in[h]$ if necessary, we may assume that $S_{b_1}\subseteq S_{c_2}$, and then $S_{b_1}\subsetneq S_{c_3}$ by~\eqref{eq:order}. Applying both statements of Lemma~\ref{lem:two-paths}\ref{two:c} to the first and the third path, we see that $S_{d_1}\subsetneq S_{c_3}$ and that $c_3d_1$ and $c_3b_1$ are edges. We claim that $c_3$ is adjacent to both $b_4$ and $d_4$. By~\eqref{eq:order} and~\eqref{eq:proper} we have $S_{b_1}\subsetneq S_{c_3}\subsetneq S_{c_4}\subsetneq S_{b_4}$, so $b_1$ and $b_4$ are distinct. If $c_3b_4$ were a non-edge, then $c_3,b_1,b_4$ would be an induced path, and Proposition~\ref{prop:basic}\ref{basic:b} would give $S_{c_3}=S_{c_3}\cap S_{b_4}\subseteq S_{b_1}$, a contradiction. The same argument with $d_1$ and $d_4$ in place of $b_1$ and $b_4$ shows that $c_3d_4$ is an edge. Hence $b_4,c_3,d_4$ is an induced path, and Proposition~\ref{prop:basic}\ref{basic:b} and~\eqref{eq:proper} give $S_{c_4}=S_{b_4}\cap S_{d_4}\subseteq S_{c_3}$, which contradicts~\eqref{eq:order}. This proves that $h\le3$.
+\end{proof}
+
+We now use Lemma~\ref{lem:three} to reduce the number of different neighborhoods between the parts. Let $X$ and $Y$ be disjoint sets of vertices of a graph $F$. The \emph{number of neighborhood types from $X$ to $Y$} in $F$ is the number of distinct sets $N_F(x)\cap Y$ with $x\in X$. For an integer $k\ge1$ and a real number $0<\eta\le1$ we define
+\begin{equation}\label{eq:p-def}
+ p(k,\eta)=3k^3+k\bigl(1+\lceil 1/\eta\rceil\bigr)+2.
+\end{equation}
+We first consider the neighborhoods in a single part.
+
+\begin{lemma}\label{lem:one-part}
+Let $k\ge1$ be an integer, let $0<\eta\le1$, and let $p=p(k,\eta)$ be defined by~\eqref{eq:p-def}. Let $H$ be an induced $C_4$-free graph on $n$ vertices whose vertex set is partitioned into at most $k$ cliques, and let $A$ be one of the parts. Then there is a graph $H'$ on $V(H)$ with the following properties.
+\begin{alist}
+\item\label{one:a} $H'$ is obtained from $H$ by deleting at most $\eta|A|(n-|A|)$ edges, each of which joins a vertex of $A$ to a vertex outside $A$.
+\item\label{one:b} $H'$ is induced $C_4$-free.
+\item\label{one:c} For every part $X\ne A$, the number of neighborhood types from $X$ to $A$ in $H'$ and the number of neighborhood types from $A$ to $X$ in $H'$ are at most $p$.
+\end{alist}
+\end{lemma}
+
+\begin{proof}
+If $A$ is empty, then $H'=H$ has the required properties, so we assume that $A$ is nonempty. For every $x\in V(H)\setminus A$ we shall define a set $T_x\subseteq S_x$, and we let $H'$ be the graph obtained from $H$ by deleting the edges between $x$ and the vertices of $S_x\setminus T_x$ for every $x\in V(H)\setminus A$. Thus $N_{H'}(x)\cap A=T_x$, as in Lemma~\ref{lem:char}. The sets $T_x$ are defined by means of a family $\mathcal L$ of subsets of $A$, which we choose first.
+
+Let $\mathcal L_1$ be the family of all proper intersections in $A$. Each of them is given by an induced path $b,c,d$ with $b\in B$, $c\in C$ and $d\in D$ for some ordered triple $(B,C,D)$ of parts other than $A$, allowing repetitions. There are at most $k^3$ such triples. Hence $|\mathcal L_1|\le3k^3$ by Lemma~\ref{lem:three}. Next, consider a part $X\ne A$ and an integer $g\ge0$ such that some vertex $x\in X$ satisfies $\lfloor|S_x|/(\eta|A|)\rfloor=g$. By Proposition~\ref{prop:basic}\ref{basic:a}, the sets $S_x$ with $x\in X$ form a chain, and we let $L_{X,g}$ be the smallest set $S_x$ such that $x\in X$ and $\lfloor|S_x|/(\eta|A|)\rfloor=g$. Let $\mathcal L_2$ be the family of all sets $L_{X,g}$ obtained in this way. Since $0\le g\le1/\eta$, we have $|\mathcal L_2|\le k(1+\lceil1/\eta\rceil)$. Thus the family $\mathcal L=\mathcal L_1\cup\mathcal L_2$ satisfies
+\begin{equation}\label{eq:L-size}
+ |\mathcal L|\le3k^3+k\bigl(1+\lceil1/\eta\rceil\bigr)=p-2.
+\end{equation}
+For every set $S\subseteq A$ let
+\begin{equation}\label{eq:round}
+ \varphi(S)=\bigcup_{\substack{L\in\mathcal L\\L\subseteq S}}L .
+\end{equation}
+This definition immediately implies that
+\begin{equation}\label{eq:phi}
+ \varphi(S)\subseteq S,\qquad\varphi(S)\subseteq\varphi(S')\ \text{ for } S\subseteq S'\subseteq A,\qquad\varphi(L)=L\ \text{ for } L\in\mathcal L.
+\end{equation}
+We let $T_x=\varphi(S_x)$ for every $x\in V(H)\setminus A$, and we show that the resulting graph $H'$ has the three required properties.
+
+We first prove~\ref{one:b} by verifying the two conditions of Lemma~\ref{lem:char}. Condition~\ref{char:i} follows from Proposition~\ref{prop:basic}\ref{basic:a} and~\eqref{eq:phi}. To verify~\ref{char:ii}, let $b,c,d$ be an induced path in $H-A$. If $S_b\subseteq S_c$ or $S_d\subseteq S_c$, then $T_b\subseteq T_c$ or $T_d\subseteq T_c$ by~\eqref{eq:phi}. Otherwise $S_c$ is a proper intersection, so that $S_c\in\mathcal L$, and~\eqref{eq:phi} and~\eqref{eq:proper} give $T_b\cap T_d\subseteq S_b\cap S_d=S_c=T_c$.
+
+To prove~\ref{one:a}, let $x$ be a vertex of a part $X\ne A$, and let $g=\lfloor|S_x|/(\eta|A|)\rfloor$. Then $L_{X,g}\subseteq S_x$ and $L_{X,g}\in\mathcal L$, and so $L_{X,g}\subseteq T_x\subseteq S_x$ by~\eqref{eq:round}. Since $|S_x|<(g+1)\eta|A|$ and $|L_{X,g}|\ge g\eta|A|$, it follows that $|S_x\setminus T_x|\le\eta|A|$. Hence at most $\eta|A|$ edges are deleted at each of the $n-|A|$ vertices outside $A$.
+
+Finally, we prove~\ref{one:c}. Fix a part $X\ne A$. By~\eqref{eq:round}, the set $T_x$ is determined by the family of all $L\in\mathcal L$ with $L\subseteq S_x$. As the sets $S_x$ with $x\in X$ form a chain, so do these subfamilies of $\mathcal L$, and therefore at most $|\mathcal L|+1$ of them are distinct. Hence the number of distinct sets $T_x$ with $x\in X$ is at most $|\mathcal L|+1$, which bounds the number of neighborhood types from $X$ to $A$ in $H'$. By~\eqref{eq:phi}, these distinct sets form a chain $T^1\subsetneq\dots\subsetneq T^s$ with $s\le|\mathcal L|+1$. The neighborhood in $X$ of a vertex $u\in A$ in the graph $H'$ consists of all $x\in X$ with $u\in T_x$. It is therefore determined by the smallest index $i$ with $u\in T^i$, or by the fact that there is no such index. Hence the number of neighborhood types from $A$ to $X$ in $H'$ is at most $s+1\le|\mathcal L|+2$. By~\eqref{eq:L-size}, both numbers are at most $p$.
+\end{proof}
+
+
+\begin{lemma}\label{lem:round}
+Let $k\ge1$ be an integer, let $0<\eta\le1$, and let $p=p(k,\eta)$ be defined by~\eqref{eq:p-def}. Let $H$ be an induced $C_4$-free graph on $n$ vertices whose vertex set is partitioned into at most $k$ cliques. Then there is a graph $J$ on $V(H)$ with the following properties.
+\begin{alist}
+\item\label{round:a} $J$ is obtained from $H$ by deleting at most $\eta n^2$ edges, each of which joins two different parts. In particular, every part is a clique of $J$.
+\item\label{round:b} $J$ is induced $C_4$-free.
+\item\label{round:c} For any two distinct parts $X$ and $Y$, the number of neighborhood types from $X$ to $Y$ in $J$ is at most $p$.
+\end{alist}
+\end{lemma}
+
+\begin{proof}
+Let $A_1,\dots,A_\ell$ be the nonempty parts, and let $H_0=H$. For $i\in[\ell]$ let $H_i$ be the graph which Lemma~\ref{lem:one-part} gives for the graph $H_{i-1}$ and its part $A_i$. This is possible, since by~\ref{one:a} and~\ref{one:b} of Lemma~\ref{lem:one-part} each graph $H_{i-1}$ is induced $C_4$-free and each part is a clique of $H_{i-1}$. We show that the graph $J=H_\ell$ has the required properties.
+
+Property~\ref{round:b} holds by Lemma~\ref{lem:one-part}\ref{one:b}. By Lemma~\ref{lem:one-part}\ref{one:a}, all deleted edges join two different parts, and their total number is at most
+\[
+ \eta\sum_{i=1}^{\ell}|A_i|(n-|A_i|)\le\eta n^2 ,
+\]
+which gives~\ref{round:a}. To prove~\ref{round:c}, let $X$ and $Y$ be distinct parts. If one of them is empty, then the number of neighborhood types from $X$ to $Y$ is at most one. Otherwise $X=A_i$ and $Y=A_j$ for some distinct $i,j\in[\ell]$, and we let $r=\max\{i,j\}$. By Lemma~\ref{lem:one-part}\ref{one:c}, the number of neighborhood types from $X$ to $Y$ in $H_r$ is at most $p$. The edges between $X$ and $Y$ are not changed when the graphs $H_{r+1},\dots,H_\ell$ are defined, so they are the same in $H_r$ and in $J$. Hence the number of neighborhood types from $X$ to $Y$ in $J$ is at most $p$.
+\end{proof}
+
+Lemma~\ref{lem:round} bounds the number of different neighborhoods of the vertices of one part in another part. We next show that, for each $p$, there is a single induced $C_4$-free graph $U_p$ such that every induced $C_4$-free graph with at most $p$ clique parts and at most $p$ neighborhood types from any part to any other is a clique blow-up of $U_p$. The key observation is that each vertex of an induced copy of $C_4$ lies on the cycle together with vertices of at most three other parts. This allows us to construct $U_p$ by recording, for the vertices of each part, only their neighborhoods in at most three other parts at a time, and it is the reason why $\log|V(U_p)|$ is bounded by a polynomial in $p$.
+
+\begin{lemma}\label{lem:template}
+For every integer $p\ge1$ there is a nonempty graph $U_p$ with the following properties.
+\begin{alist}
+\item\label{tem:a} $U_p$ is induced $C_4$-free.
+\item\label{tem:b} $\log(2|V(U_p)|)\le 7p^7$.
+\item\label{tem:c} Let $J$ be an induced $C_4$-free graph whose vertex set can be partitioned into at most $p$ cliques in such a way that for any two distinct parts $X$ and $Y$ the number of neighborhood types from $X$ to $Y$ is at most $p$. Then $J$ is a clique blow-up of $U_p$.
+\end{alist}
+\end{lemma}
+
+\begin{proof}
+We describe every graph $J$ as in~\ref{tem:c} by a bounded amount of data, which we call a pattern, and we associate with every pattern a graph $W$ in such a way that $J$ is a clique blow-up of the graph associated with its pattern. The graph $U_p$ is then defined as the disjoint union of the graphs associated with suitable patterns.
+
+A \emph{pattern} consists of a matrix $M_{ij}$ with entries in $\{0,1\}$ and with rows and columns indexed by $[p]$ for all $1\le i<j\le p$, and of a set $\mathcal A_{i,D}\subseteq[p]^D$ for every $i\in[p]$ and every $D\subseteq[p]\setminus\{i\}$ with $|D|\le3$. Here $[p]^D$ denotes the set of all vectors $(a_j)_{j\in D}$ with entries in $[p]$, so that $[p]^\varnothing$ consists of the empty vector only. A pattern is determined by
+\[
+ \binom p2p^2+p\sum_{d=0}^{\min\{3,p-1\}}\binom{p-1}{d}p^d\le p^4+4p^7\le 5p^7
+\]
+values in $\{0,1\}$, where we used that $p\binom{p-1}{d}p^d\le p^{1+2d}\le p^7$ for $d\le3$. Hence there are at most $2^{5p^7}$ patterns.
+
+With every pattern we associate the following graph $W$. Its vertices are the pairs $(i,\mathbf a)$, where $i\in[p]$ and $\mathbf a=(a_j)_{j\in[p]\setminus\{i\}}$ is a vector with entries in $[p]$ such that $(a_j)_{j\in D}\in\mathcal A_{i,D}$ for every $D\subseteq[p]\setminus\{i\}$ with $|D|\le3$. Distinct vertices with the same first coordinate are adjacent. For $i<j$, the vertices $(i,\mathbf a)$ and $(j,\mathbf b)$ are adjacent if and only if $M_{ij}(a_j,b_i)=1$. In particular,
+\begin{equation}\label{eq:W-size}
+ |V(W)|\le p\cdot p^{p-1}=p^p .
+\end{equation}
+
+Now let $J$ be a graph as in~\ref{tem:c}. We fix a partition of $V(J)$ into cliques $C_1,\dots,C_p$, some of which may be empty, such that for all distinct $i,j\in[p]$ the number of neighborhood types from $C_i$ to $C_j$ is at most $p$. For all distinct $i,j\in[p]$ we assign to every vertex $x\in C_i$ a label $a_j(x)\in[p]$ in such a way that two vertices $x,x'\in C_i$ receive the same label if and only if $N_J(x)\cap C_j=N_J(x')\cap C_j$. For $x\in C_i$ let $\mathbf a(x)=(a_j(x))_{j\in[p]\setminus\{i\}}$. The \emph{pattern of $J$} is defined as follows. For $i<j$ and $a,b\in[p]$ we let $M_{ij}(a,b)=1$ if there are adjacent vertices $x\in C_i$ and $y\in C_j$ with $a_j(x)=a$ and $a_i(y)=b$, and we let $M_{ij}(a,b)=0$ otherwise. For $i\in[p]$ and $D\subseteq[p]\setminus\{i\}$ with $|D|\le3$ we let $\mathcal A_{i,D}$ be the set of all vectors $(a_j(x))_{j\in D}$ with $x\in C_i$. Let $W$ be the graph associated with this pattern. We claim that for all $i<j$, all $x\in C_i$ and all $y\in C_j$,
+\begin{equation}\label{eq:matrix}
+ xy\in E(J)\quad\Longleftrightarrow\quad M_{ij}\bigl(a_j(x),a_i(y)\bigr)=1.
+\end{equation}
+If $xy$ is an edge, then $M_{ij}(a_j(x),a_i(y))=1$ by definition. Conversely, if $M_{ij}(a_j(x),a_i(y))=1$, then there are adjacent vertices $x'\in C_i$ and $y'\in C_j$ with $a_j(x')=a_j(x)$ and $a_i(y')=a_i(y)$. Since $x$ and $x'$ have the same neighbors in $C_j$, the pair $xy'$ is an edge, and since $y$ and $y'$ have the same neighbors in $C_i$, the pair $xy$ is an edge.
+
+We first show that $J$ is a clique blow-up of $W$. For every $x\in C_i$ the pair $(i,\mathbf a(x))$ is a vertex of $W$ by the definition of the sets $\mathcal A_{i,D}$. For a vertex $(i,\mathbf a)$ of $W$ let $Q_{(i,\mathbf a)}$ be the set of all $x\in C_i$ with $\mathbf a(x)=\mathbf a$. These sets are cliques, and they partition $V(J)$. Any two of them which correspond to vertices of $W$ with the same first coordinate $i$ are contained in the clique $C_i$. For $i<j$, it follows from~\eqref{eq:matrix} that all pairs between $Q_{(i,\mathbf a)}$ and $Q_{(j,\mathbf b)}$ are edges of $J$ if $M_{ij}(a_j,b_i)=1$, and that none of them is an edge otherwise. Hence $J$ is the clique blow-up of $W$ in which every vertex $(i,\mathbf a)$ is replaced by $Q_{(i,\mathbf a)}$.
+
+We next show that $W$ is induced $C_4$-free. Suppose that the vertices $(i_1,\mathbf a^1),\dots,(i_4,\mathbf a^4)$ of $W$ induce a copy of $C_4$. For $\ell\in[4]$ let $D_\ell=\{i_1,\dots,i_4\}\setminus\{i_\ell\}$. Since $|D_\ell|\le3$, the definitions of $W$ and of $\mathcal A_{i_\ell,D_\ell}$ show that there is a vertex $x_\ell\in C_{i_\ell}$ such that $a_j(x_\ell)=a^\ell_j$ for all $j\in D_\ell$. We shall show that for all distinct $\ell,\ell'\in[4]$ the vertices $x_\ell$ and $x_{\ell'}$ are distinct, and that they are adjacent in $J$ if and only if $(i_\ell,\mathbf a^\ell)$ and $(i_{\ell'},\mathbf a^{\ell'})$ are adjacent in $W$. Then $x_1,\dots,x_4$ induce a copy of $C_4$ in $J$, which is a contradiction.
+
+Let $\ell$ and $\ell'$ be distinct elements of $[4]$. By symmetry we may assume that $i_\ell\le i_{\ell'}$. Suppose first that $i_\ell<i_{\ell'}$. Then $x_\ell\ne x_{\ell'}$. Since $i_{\ell'}\in D_\ell$ and $i_\ell\in D_{\ell'}$, it follows from~\eqref{eq:matrix} and from the definition of $W$ that the adjacency of $x_\ell$ and $x_{\ell'}$ in $J$ and the adjacency of the two corresponding vertices of $W$ are both determined by the same entry of the matrix $M_{i_\ell i_{\ell'}}$.
+
+Suppose now that $i_\ell=i_{\ell'}$, and denote this index by $i$. Then the two corresponding vertices of $W$ are adjacent, and by Proposition~\ref{prop:distinguish} a third vertex $(j,\mathbf b)$ of the copy is adjacent to exactly one of them. Thus $j\ne i$, and $a^\ell_j\ne a^{\ell'}_j$, since the adjacency of two vertices $(i,\mathbf a)$ and $(j,\mathbf b)$ of $W$ depends on $\mathbf a$ only through $a_j$. As $j\in D_\ell\cap D_{\ell'}$, we obtain $a_j(x_\ell)\ne a_j(x_{\ell'})$. Hence $x_\ell$ and $x_{\ell'}$ are distinct vertices of the clique $C_i$, and so they are adjacent.
+
+Finally, let $U_p$ be the disjoint union of the graphs $W$ associated with all those patterns for which $W$ is nonempty and induced $C_4$-free. Since $C_4$ is connected, $U_p$ is induced $C_4$-free, which is~\ref{tem:a}. There are at most $2^{5p^7}$ patterns, so~\eqref{eq:W-size} gives $|V(U_p)|\le2^{5p^7}p^p$, and therefore
+\[
+ \log(2|V(U_p)|)\le (1+5p^7)\log 2+p\log p\le 6p^7+p^7=7p^7 ,
+\]
+which is~\ref{tem:b}. To prove~\ref{tem:c}, let $J$ be a graph as in~\ref{tem:c}. If $J$ has no vertices, then it is the clique blow-up of $U_p$ in which every vertex is replaced by the empty set. Otherwise the graph $W$ associated with the pattern of $J$ is nonempty and, as shown above, induced $C_4$-free, so that it is one of the graphs in the union. Since $J$ is a clique blow-up of $W$, it is also a clique blow-up of $U_p$, where the vertices outside $W$ are replaced by empty sets. Applying this to a graph $J$ with one vertex, we see that $U_p$ is nonempty.
+\end{proof}
+
+
+\section{Proof of Theorem~\ref{thm:cover}}\label{sec:cover}
+
+In this section, we prove Theorem~\ref{thm:cover}. Our main tool is Lemma~\ref{lem:sample}, a sampling lemma for score functions on pairs of vertices. We apply it using the vertices of the graph $U_p$ from Lemma~\ref{lem:template} as labels. General sampling theorems for dense constraint satisfaction problems appear in~\cite{BHHS,BCCFM}. Since we need explicit bounds, we give a self-contained proof of Lemma~\ref{lem:sample}.
+
+Let $V$ be a finite set, whose elements we call vertices, and let $q\ge2$ be an integer. Suppose that for all $x,y\in V$ we are given a function $P_{xy}$ from $[q]^2$ to $[0,1]$ such that
+\begin{equation}\label{eq:scores}
+ P_{xy}(a,b)=P_{yx}(b,a)\quad\text{for all } a,b\in[q],\qquad P_{xx}=0 .
+\end{equation}
+A \emph{labeling} of a set $T\subseteq V$ is a function from $T$ to $[q]$. For a nonempty set $T\subseteq V$ and a labeling $f$ of $T$ we define
+\begin{equation}\label{eq:FL}
+ F(T,f)=\frac{1}{|T|^2}\sum_{x,y\in T}P_{xy}(f(x),f(y)),
+ \qquad L(T)=\max_{f} F(T,f),
+\end{equation}
+where the maximum is taken over all labelings $f$ of $T$. If $f$ is a labeling of a set which contains $T$, then $F(T,f)$ is defined by restricting $f$ to $T$.
+
+\begin{lemma}\label{lem:sample}
+There is an absolute constant $C_0\ge1$ such that the following holds. For every integer $q\ge2$ and every $0<\zeta\le1$ there is an integer $m$ with the following properties.
+\begin{alist}
+\item\label{sam:a} $\max\{4,1/\zeta\}\le m\le C_0\,\zeta^{-5}\log^2(2q)$.
+\item\label{sam:b} Let $V$ be a set of $n\ge m$ vertices with functions $P_{xy}$ as in~\eqref{eq:scores}, and let $S$ be a uniformly random $m$-element subset of $V$. Then $\E L(S)\le L(V)+\zeta$.
+\end{alist}
+\end{lemma}
+
+\begin{proof}
+Let
+\begin{equation}\label{eq:sample-parameters}
+ t=\lceil 8/\zeta\rceil,\qquad
+ s=\lceil 200\zeta^{-2}\log(2q)\rceil,\qquad
+ m=\lceil100\zeta^{-2}ts\log(2q)\rceil .
+\end{equation}
+Since $\zeta\le1$ and $\log(2q)>1$, we have $t\le9/\zeta$, $s\le201\zeta^{-2}\log(2q)$ and $m\le101\zeta^{-2}ts\log(2q)$, so that $m\le9\cdot201\cdot101\,\zeta^{-5}\log^2(2q)$. Moreover, $m\ge ts\ge t\ge\max\{4,1/\zeta\}$. Thus~\ref{sam:a} holds with $C_0=9\cdot201\cdot101$.
+
+It remains to prove~\ref{sam:b}. Let $V$ and the functions $P_{xy}$ be as in~\ref{sam:b}. The proof has three stages. In Stage~1 we modify an optimal labeling of $S$ in $t$ rounds, using $s$ sampled vertices in each round, and bound the expected loss in score. In Stage~2 we use the sequence of sampled vertices and an auxiliary coloring to construct a family of at most $q^{ts}$ labelings of $V$, one of which extends the final labeling of $S$. Conditional on this sequence and the coloring, we bound the expected score on $S$ of each labeling in the family in terms of its score on $V$. In Stage~3 we bound the conditional expectation of the maximum upward deviation from these conditional means.
+
+We shall use two standard inequalities. The first one is Hoeffding's lemma~\cite{H}. If $X$ is a random variable which takes values in an interval of length $b$, then for every real $\lambda$,
+\begin{equation}\label{eq:hoeffding}
+ \E\exp\bigl(\lambda(X-\E X)\bigr)\le \exp(\lambda^2 b^2/8).
+\end{equation}
+The second one bounds the expectation of a maximum. Let $N\ge2$ and $\sigma>0$, and let $Y_1,\dots,Y_N$ be random variables such that $\E\exp(\lambda Y_i)\le\exp(\lambda^2\sigma^2/2)$ for all $i\in[N]$ and all $\lambda>0$. Then
+\begin{equation}\label{eq:max}
+ \E\max_{i\in[N]}Y_i\le\sigma(2\log N)^{1/2}.
+\end{equation}
+Indeed, for every $\lambda>0$ Jensen's inequality gives
+\[
+ \exp\Bigl(\lambda\,\E\max_{i\in[N]}Y_i\Bigr)\le\E\exp\Bigl(\lambda\max_{i\in[N]}Y_i\Bigr)\le\sum_{i\in[N]}\E\exp(\lambda Y_i)\le N\exp(\lambda^2\sigma^2/2),
+\]
+and~\eqref{eq:max} follows by taking logarithms and choosing $\lambda=(2\log N)^{1/2}/\sigma$. Both inequalities also hold for conditional expectations.
+
+\stage{Stage 1. Changing the labels in rounds.}
+We choose the following random objects. First, every vertex of $V$ receives a color from $[t]$ uniformly at random and independently of the other vertices, and $B_j$ denotes the set of vertices of color $j$. Second, the set $S$ is chosen independently of the coloring. Third, given $S$, we choose vertices $w_{j,h}\in S$ for $j\in[t]$ and $h\in[s]$ independently and uniformly at random, with repetitions allowed, and independently of the coloring.
+
+We define labelings $f_0,f_1,\dots,f_t$ of $S$. Let $f_0$ be a labeling of $S$ with $F(S,f_0)=L(S)$, where for each possible set $S$ this labeling is fixed in advance. For $j\in[t]$ the labeling $f_j$ agrees with $f_{j-1}$ on $S\setminus B_j$, and for $x\in S\cap B_j$ we let $f_j(x)$ be the smallest $a\in[q]$ which maximizes
+\begin{equation}\label{eq:ghat}
+ \widehat g_x(a)=\frac1s\sum_{h=1}^s
+       \ind_{\{w_{j,h}\notin B_j\}}\,P_{xw_{j,h}}\bigl(a,f_{j-1}(w_{j,h})\bigr).
+\end{equation}
+We claim that
+\begin{equation}\label{eq:c4-sample-update}
+ \E L(S)\le \E F(S,f_t)+4\left(\frac{\log(2q)}{2s}\right)^{1/2}+\frac1t .
+\end{equation}
+To prove~\eqref{eq:c4-sample-update}, fix $j\in[t]$ and condition on $S$, on the coloring and on the vertices $w_{j',h}$ with $j'<j$. This determines $f_{j-1}$. For $x\in S\cap B_j$ and $a\in[q]$ let
+\begin{equation}\label{eq:g}
+ g_x(a)=\frac1m\sum_{y\in S\setminus B_j}P_{xy}\bigl(a,f_{j-1}(y)\bigr).
+\end{equation}
+For fixed $x$ and $a$, the quantity $\widehat g_x(a)$ is the average of $s$ independent random variables with values in $[0,1]$ and with mean $g_x(a)$. By~\eqref{eq:hoeffding}, we have $\E\exp\bigl(\lambda(\widehat g_x(a)-g_x(a))\bigr)\le\exp(\lambda^2/(8s))$ for every real $\lambda$. Applying~\eqref{eq:max} with $\sigma^2=1/(4s)$ to the $2q$ random variables $\widehat g_x(a)-g_x(a)$ and $g_x(a)-\widehat g_x(a)$ with $a\in[q]$, we obtain
+\begin{equation}\label{eq:g-error}
+ \E\max_{a\in[q]}|\widehat g_x(a)-g_x(a)|\le\left(\frac{\log(2q)}{2s}\right)^{1/2} .
+\end{equation}
+Since $\widehat g_x(f_j(x))\ge\widehat g_x(f_{j-1}(x))$ by the choice of $f_j(x)$, we also have
+\begin{equation}\label{eq:g-loss}
+ g_x(f_{j-1}(x))-g_x(f_j(x))\le 2\max_{a\in[q]}|\widehat g_x(a)-g_x(a)| .
+\end{equation}
+
+We now compare $F(S,f_{j-1})$ and $F(S,f_j)$. The pairs $(x,y)$ with $x,y\notin B_j$ contribute the same amount to both. By~\eqref{eq:scores} and~\eqref{eq:g}, the pairs with exactly one vertex in $B_j$ contribute $\frac2m\sum_{x\in S\cap B_j}g_x(f_{j-1}(x))$ to $F(S,f_{j-1})$ and $\frac2m\sum_{x\in S\cap B_j}g_x(f_j(x))$ to $F(S,f_j)$. Finally, there are $|S\cap B_j|(|S\cap B_j|-1)$ pairs of distinct vertices of $S\cap B_j$, and each of them contributes at most $1/m^2$ to $F(S,f_{j-1})$. Together with~\eqref{eq:g-error} and~\eqref{eq:g-loss} this shows that the conditional expectation of $F(S,f_{j-1})-F(S,f_j)$ is at most
+\[
+ \frac{4|S\cap B_j|}{m}\left(\frac{\log(2q)}{2s}\right)^{1/2}+\frac{|S\cap B_j|(|S\cap B_j|-1)}{m^2} .
+\]
+We now sum over $j\in[t]$ and take the expectation. The sets $S\cap B_j$ partition $S$, and each of the $m(m-1)$ ordered pairs of distinct vertices of $S$ has both vertices in the same set $B_j$ with probability $1/t$. Therefore
+\[
+ \E\bigl(F(S,f_0)-F(S,f_t)\bigr)\le4\left(\frac{\log(2q)}{2s}\right)^{1/2}+\frac{m(m-1)}{tm^2},
+\]
+which implies~\eqref{eq:c4-sample-update} as $F(S,f_0)=L(S)$.
+
+\stage{Stage 2. Extending $f_t$ to $V$.}
+In this stage and in the next one we condition on the coloring and on the sequence of the vertices $w_{j,h}$, and we write $\E_*$ for the corresponding conditional expectation. Let $Z$ be the set of vertices which occur in this sequence, so that $|Z|\le ts$. Given $S$, the sequence takes any fixed value with probability $m^{-ts}$ if all its vertices lie in $S$, and with probability $0$ otherwise. Hence, under this conditioning, $S$ is uniformly distributed over the $m$-element subsets of $V$ which contain $Z$.
+
+For every $\ell=(\ell_{j,h})$ in $[q]^{[t]\times[s]}$ we define a labeling $f^\ell$ of $V$ as follows. For $x\in B_j$ we let $f^\ell(x)$ be the smallest $a\in[q]$ which maximizes
+\[
+ \frac1s\sum_{h=1}^s\ind_{\{w_{j,h}\notin B_j\}}\,P_{xw_{j,h}}(a,\ell_{j,h}) .
+\]
+Let $\mathcal F$ be the family of the labelings $f^\ell$ with $\ell\in[q]^{[t]\times[s]}$. The coloring and the sequence of sampled vertices determine $\mathcal F$, and $|\mathcal F|\le q^{ts}$. Comparing with~\eqref{eq:ghat}, we see that $f_t$ is the restriction to $S$ of the labeling $f^\ell$ with $\ell_{j,h}=f_{j-1}(w_{j,h})$, since each vertex $x\in S\cap B_j$ receives its final label in round $j$. Therefore
+\begin{equation}\label{eq:family}
+ F(S,f_t)\le\max_{f\in\mathcal F}F(S,f).
+\end{equation}
+We now show that for every $f\in\mathcal F$,
+\begin{equation}\label{eq:mean}
+ \E_*F(S,f)\le F(V,f)+\frac{2ts}{m}\le L(V)+\frac{2ts}{m}.
+\end{equation}
+The proof of~\eqref{eq:mean} uses the following observation. Let $f$ be a labeling of $V$, and let $T$ and $T'$ be $m$-element subsets of $V$ with $|T\setminus T'|\le1$. Since a vertex of an $m$-element set lies in $2(m-1)$ ordered pairs of distinct vertices of this set, we have
+\begin{equation}\label{eq:exchange}
+ |F(T,f)-F(T',f)|\le\frac{2(m-1)}{m^2}\le\frac2m .
+\end{equation}
+Now fix $f\in\mathcal F$. Let $\pi$ be a uniformly random linear order of $V$, let $S_0$ be the set of the first $m$ vertices in $\pi$, and let $S_1$ be the union of $Z$ and the set of the first $m-|Z|$ vertices of $V\setminus Z$ in $\pi$. Then $S_1$ has the conditional distribution of $S$ described above, so that $\E_*F(S,f)=\E F(S_1,f)$. The set $S_0$ is a uniformly random $m$-element subset of $V$, and each ordered pair of distinct vertices of $V$ is contained in $S_0$ with probability $m(m-1)/(n(n-1))$. As $P_{xx}=0$ and $m\le n$, this gives
+\[
+ \E F(S_0,f)=\frac{n(m-1)}{m(n-1)}F(V,f)\le F(V,f).
+\]
+At most $|Z|$ of the first $m$ vertices in $\pi$ lie in $Z$, so the first $m-|Z|$ vertices of $V\setminus Z$ in $\pi$ all belong to $S_0$, and $|S_0\setminus S_1|\le|Z|\le ts$. Hence $S_1$ can be obtained from $S_0$ by exchanging one vertex at a time at most $ts$ times, and~\eqref{eq:exchange} gives $F(S_1,f)\le F(S_0,f)+2ts/m$. This proves the first inequality in~\eqref{eq:mean}, and the second one holds by the definition of $L(V)$.
+
+\stage{Stage 3. All labelings in $\mathcal F$ simultaneously.}
+We show that
+\begin{equation}\label{eq:deviation}
+ \E_*\max_{f\in\mathcal F}\bigl(F(S,f)-\E_*F(S,f)\bigr)\le\left(\frac{2ts\log q}{m}\right)^{1/2} .
+\end{equation}
+Fix $f\in\mathcal F$. Under the conditioning of Stage~2, the set $S$ consists of $Z$ and of vertices $v_1,\dots,v_{m-|Z|}$ which are chosen from $V\setminus Z$ one after another, uniformly at random and without repetition. For $0\le i\le m-|Z|$ let $D_i$ be the conditional expectation of $F(S,f)$ given $v_1,\dots,v_i$, so that $D_0=\E_*F(S,f)$ and $D_{m-|Z|}=F(S,f)$. Fix $i\ge1$ and $v_1,\dots,v_{i-1}$, and let $v$ and $v'$ be two possible values of $v_i$. Exchanging $v$ and $v'$ wherever they occur among $v_i,\dots,v_{m-|Z|}$ gives a one-to-one correspondence between the outcomes with $v_i=v$ and the outcomes with $v_i=v'$. This correspondence preserves probabilities, and two corresponding sets $S$ coincide or differ in one vertex. By~\eqref{eq:exchange}, the values of $D_i$ for $v_i=v$ and for $v_i=v'$ differ by at most $2/m$. Hence, given $v_1,\dots,v_{i-1}$, the random variable $D_i$ takes values in an interval of length at most $2/m$ and has expectation $D_{i-1}$, and~\eqref{eq:hoeffding} shows that the conditional expectation of $\exp(\lambda(D_i-D_{i-1}))$ is at most $\exp(\lambda^2/(2m^2))$ for every real $\lambda$. Applying this for $i=m-|Z|,\dots,1$ in turn, we obtain
+\[
+ \E_*\exp\bigl(\lambda(F(S,f)-\E_*F(S,f))\bigr)
+ \le \exp\left(\frac{(m-|Z|)\lambda^2}{2m^2}\right)
+ \le \exp\left(\frac{\lambda^2}{2m}\right).
+\]
+Since the labelings in $\mathcal F$ are indexed by the $q^{ts}$ elements of $[q]^{[t]\times[s]}$, the bound~\eqref{eq:deviation} follows from~\eqref{eq:max} with $\sigma^2=1/m$ and $N=q^{ts}$.
+
+We can now complete the proof of~\ref{sam:b}. By~\eqref{eq:family}, \eqref{eq:mean} and~\eqref{eq:deviation},
+\[
+ \E_*F(S,f_t)\le\E_*\max_{f\in\mathcal F}\bigl(F(S,f)-\E_*F(S,f)\bigr)+\max_{f\in\mathcal F}\E_*F(S,f)
+ \le L(V)+\frac{2ts}{m}+\left(\frac{2ts\log q}{m}\right)^{1/2} .
+\]
+Taking the expectation over the coloring and over the sequence of the vertices $w_{j,h}$, and using~\eqref{eq:c4-sample-update}, we conclude that
+\[
+ \E L(S)-L(V)\le
+ 4\left(\frac{\log(2q)}{2s}\right)^{1/2}+\frac1t+\frac{2ts}{m}+\left(\frac{2ts\log q}{m}\right)^{1/2} .
+\]
+By~\eqref{eq:sample-parameters}, the four terms on the right-hand side are at most $\zeta/5$, $\zeta/8$, $\zeta/50$ and $\zeta/7$, respectively, and their sum is less than $\zeta$.
+\end{proof}
+
+We are now ready to prove Theorem~\ref{thm:cover}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cover}]
+Let $G$ be a graph on $n$ vertices whose vertex set is partitioned into at most $k$ cliques, and suppose that $\tau_4(G)\ge\xi n^2$, where $0<\xi\le1$. We may assume that $n\ge1$. Let $p=p(k,\xi/4)$ be the integer defined by~\eqref{eq:p-def}. Since $k\ge1\ge\xi$, we have
+\begin{equation}\label{eq:p}
+ p=3k^3+k\bigl(1+\lceil4/\xi\rceil\bigr)+2\le3k^3+2k+4k/\xi+2\le11(k/\xi)^3 .
+\end{equation}
+Let $U$ be the graph $U_p$ given by Lemma~\ref{lem:template}. Since $p\ge2$, the graph which consists of two non-adjacent vertices is a clique blow-up of $U$ by Lemma~\ref{lem:template}\ref{tem:c}. As every clique blow-up of a graph on one vertex is complete, $U$ has at least two vertices. Together with Lemma~\ref{lem:template}\ref{tem:b} and~\eqref{eq:p} this gives
+\begin{equation}\label{eq:U-size}
+ |V(U)|\ge2,\qquad\log(2|V(U)|)\le7p^7\le7\cdot11^7(k/\xi)^{21}.
+\end{equation}
+
+For a nonempty graph $D$ let $e_U(D)$ be the minimum of $|E(D)\triangle E(D')|/|V(D)|^2$ over all clique blow-ups $D'$ of $U$ with $V(D')=V(D)$. We shall use two properties of this parameter. First, every clique blow-up of $U$ is induced $C_4$-free by Lemma~\ref{lem:template}\ref{tem:a} and Proposition~\ref{prop:blowup}, and so
+\begin{equation}\label{eq:far}
+ e_U(G)\ge\tau_4(G)/n^2\ge\xi .
+\end{equation}
+Second, if $S\subseteq V(G)$ is a nonempty set such that $G[S]$ is induced $C_4$-free, then
+\begin{equation}\label{eq:close}
+ e_U(G[S])\le\xi/4 .
+\end{equation}
+Indeed, the vertex set of $G[S]$ is partitioned into at most $k$ cliques. Lemma~\ref{lem:round}, applied with $\eta=\xi/4$, gives an induced $C_4$-free graph $J$ which is obtained from $G[S]$ by deleting at most $\xi|S|^2/4$ edges. Each part of this partition is a clique of $J$. For any two distinct parts $A$ and $B$, the number of neighborhood types from $A$ to $B$ in $J$ is at most $p$. Since $k\le p$, the graph $J$ is a clique blow-up of $U$ by Lemma~\ref{lem:template}\ref{tem:c}.
+
+We shall choose an integer $m$ such that, whenever $n\ge m$, a uniformly random $m$-element subset $S$ of $V(G)$ contains an induced copy of $C_4$ with probability at least $\xi/2$. We obtain this estimate from~\eqref{eq:close} and from a lower bound on $\E e_U(G[S])$, which we derive from~\eqref{eq:far} by means of Lemma~\ref{lem:sample}. A counting argument then gives the required lower bound on $I_4(G)$.
+
+To this end we express $e_U$ in terms of labelings. Let $q=|V(U)|$ and identify $V(U)$ with $[q]$. For distinct $x,y\in V(G)$ and $a,b\in[q]$ let $P_{xy}(a,b)=1$ if either $xy\in E(G)$ and $a,b$ are equal or adjacent in $U$, or $xy\notin E(G)$ and $a,b$ are distinct and non-adjacent in $U$. Let $P_{xy}(a,b)=0$ otherwise, and let $P_{xx}=0$ for every $x\in V(G)$. These functions satisfy~\eqref{eq:scores}. Let $T\subseteq V(G)$ be nonempty. For a labeling $f$ of $T$ let $D_f$ be the graph on $T$ in which two distinct vertices $x$ and $y$ are adjacent if and only if $f(x)$ and $f(y)$ are equal or adjacent in $U$. The graphs $D_f$ are precisely the clique blow-ups of $U$ with vertex set $T$, and for distinct $x,y\in T$ we have $P_{xy}(f(x),f(y))=1$ if and only if $xy\notin E(G[T])\triangle E(D_f)$. Each pair $xy$ appears twice in the sum in~\eqref{eq:FL}, so that $F(T,f)=\bigl(|T|(|T|-1)-2|E(G[T])\triangle E(D_f)|\bigr)/|T|^2$. Taking the maximum over all labelings $f$ of $T$, we obtain
+\begin{equation}\label{eq:agreement}
+ L(T)=1-\frac1{|T|}-2e_U(G[T]).
+\end{equation}
+
+We now apply Lemma~\ref{lem:sample} with $q$ and with $\zeta=\xi/4$, and let $m$ be the integer given by this lemma. By Lemma~\ref{lem:sample}\ref{sam:a}, \eqref{eq:U-size} and $1\le1/\xi\le k/\xi$,
+\begin{equation}\label{eq:m}
+ m\ge4,\qquad\frac1m\le\frac\xi4,\qquad m\le C_0\Bigl(\frac4\xi\Bigr)^5\bigl(7\cdot11^7\bigr)^2\Bigl(\frac k\xi\Bigr)^{42}\le A_0\Bigl(\frac k\xi\Bigr)^{47}\le A_0\Bigl(\frac k\xi\Bigr)^{50},
+\end{equation}
+where $A_0=4^5\cdot7^2\cdot11^{14}\,C_0$.
+
+Suppose first that $n\ge m$, and let $S$ be a uniformly random $m$-element subset of $V(G)$. By Lemma~\ref{lem:sample}\ref{sam:b} and by~\eqref{eq:agreement}, applied with $T=S$ and with $T=V(G)$,
+\[
+ 1-\frac1m-2\,\E e_U(G[S])\le1-\frac1n-2e_U(G)+\frac\xi4 .
+\]
+Together with~\eqref{eq:far} and~\eqref{eq:m} this gives $\E e_U(G[S])\ge\xi-\xi/8-\xi/8=3\xi/4$. On the other hand, $e_U(G[S])\le\xi/4$ if $G[S]$ is induced $C_4$-free by~\eqref{eq:close}, and $e_U(G[S])\le1$ in any case. Hence
+\[
+ \frac{3\xi}{4}\le \E e_U(G[S])
+ \le \frac\xi4+\Prb\bigl(I_4(G[S])\ge1\bigr),
+\]
+that is, $\Prb(I_4(G[S])\ge1)\ge\xi/2$. This probability is at most $\E I_4(G[S])$, and each induced copy of $C_4$ in $G$ is contained in $S$ with probability $\binom m4/\binom n4\le(m/n)^4$. Therefore $\xi/2\le I_4(G)(m/n)^4$, and so
+\begin{equation}\label{eq:count}
+ I_4(G)\ge\frac{\xi n^4}{2m^4}.
+\end{equation}
+If $n<m$, then~\eqref{eq:count} holds as well, since $\tau_4(G)>0$ implies $I_4(G)\ge1>n^4/m^4$. Finally, \eqref{eq:count}, \eqref{eq:m} and $\xi\ge\xi/k$ give
+\[
+ I_4(G)\ge\frac{\xi}{2A_0^4}\Bigl(\frac\xi k\Bigr)^{200}n^4\ge\frac{1}{2A_0^4}\Bigl(\frac\xi k\Bigr)^{201}n^4,
+\]
+and the theorem holds with $c_1=1/(2A_0^4)$.
+\end{proof}
+
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proofs}
+
+In this section, we deduce Theorem~\ref{thm:main} from Lemmas~\ref{lem:extract} and~\ref{lem:trans} and from Theorem~\ref{thm:cover}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $0<\varepsilon\le1$, and let $G$ be a graph on $n$ vertices with $\tau_4(G)\ge\varepsilon n^2$. Every graph on fewer than four vertices is induced $C_4$-free, so $n\ge4$. Let $K=2+2^{3/2}$ be the constant of Lemma~\ref{lem:trans}, let $c_1$ be the constant of Theorem~\ref{thm:cover}, and let
+\begin{equation}\label{eq:alpha-gamma}
+ \alpha=\left(\frac{\varepsilon}{16K}\right)^6,\qquad
+ \gamma=\frac{c_1}2\bigl(2^{-14}\alpha^6\bigr)^{201}.
+\end{equation}
+Since $16K>16$ and $c_1\le1$, we have $0<\gamma\le\alpha<1/2$. We shall prove that
+\begin{equation}\label{eq:three-bounds}
+ I_4(G)\ge\min\bigl\{\alpha,\ 2^{-47}\gamma^2\alpha^{16},\ \gamma\bigr\}\,n^4 .
+\end{equation}
+This implies the theorem. Indeed, as $\gamma\le\alpha\le1$, the minimum in~\eqref{eq:three-bounds} is attained by the second term, and by~\eqref{eq:alpha-gamma},
+\[
+ 2^{-47}\gamma^2\alpha^{16}
+   =c_1^2\,2^{-(47+2+2\cdot14\cdot201)}\alpha^{2\cdot6\cdot201+16}
+   =c_1^2\,2^{-5677}\alpha^{2428}
+   =c_1^2\,2^{-5677}(16K)^{-14568}\varepsilon^{14568}.
+\]
+Thus~\eqref{eq:main} holds with $c=c_1^2\,2^{-5677}(16K)^{-14568}$.
+
+In the proof of~\eqref{eq:three-bounds} we may assume that $I_4(G)<\alpha n^4$. The proof has three parts. First, we use Lemma~\ref{lem:extract} to find either many induced copies of $C_4$ or disjoint sets $X_1,\dots,X_k$ such that each $X_i$ spans at most $\gamma|X_i|^2$ non-edges and the vertices outside $X_1\cup\dots\cup X_k$ span fewer than $\alpha n^2$ edges. Second, we show with the help of Lemma~\ref{lem:trans} that the graph $J$ obtained from the subgraph induced by $X_1\cup\dots\cup X_k$ by turning each set $X_i$ into a clique satisfies $\tau_4(J)>\alpha n^2$. Third, we apply Theorem~\ref{thm:cover} to $J$.
+
+We begin with the first part. We define disjoint sets $X_1,X_2,\dots$ one after another. Suppose that $X_1,\dots,X_{i-1}$ have been defined, and let $F=G-(X_1\cup\dots\cup X_{i-1})$. If $F$ has fewer than $\alpha n^2$ edges, we stop. Otherwise $\alpha n^2\le|E(F)|\le|V(F)|\,n/2$, so that
+\begin{equation}\label{eq:r}
+ |V(F)|\ge\alpha n ,
+\end{equation}
+and $F$ has at least $\alpha|V(F)|^2$ edges. We apply Lemma~\ref{lem:extract} to $F$ with $\alpha$ and $\gamma$. If Lemma~\ref{lem:extract}\ref{ext:a} holds, then~\eqref{eq:r} gives
+\[
+ I_4(G)\ge I_4(F)\ge2^{-47}\gamma^2\alpha^{12}|V(F)|^4\ge2^{-47}\gamma^2\alpha^{16}n^4 ,
+\]
+and~\eqref{eq:three-bounds} holds. We may therefore assume that Lemma~\ref{lem:extract}\ref{ext:b} holds in each application, and we let $X_i$ be the set $T$ which it provides. By~\eqref{eq:r},
+\begin{equation}\label{eq:Xi}
+ |X_i|\ge2^{-14}\alpha^4|V(F)|\ge2^{-14}\alpha^5n,\qquad m_G(X_i)\le\gamma|X_i|^2 .
+\end{equation}
+By the first inequality in~\eqref{eq:Xi}, the procedure stops after it has defined $k$ sets $X_1,\dots,X_k$ for some $k\le2^{14}\alpha^{-5}$. Let $X=X_1\cup\dots\cup X_k$ and $Y=V(G)\setminus X$. Since the procedure has stopped, we have
+\begin{equation}\label{eq:Y}
+ |E(G[Y])|<\alpha n^2 .
+\end{equation}
+Let $J$ be the graph obtained from $G[X]$ by adding all non-edges with both ends in the same set $X_i$. By the second inequality in~\eqref{eq:Xi},
+\begin{equation}\label{eq:J}
+ |E(J)\triangle E(G[X])|\le\gamma\sum_{i=1}^k|X_i|^2\le\gamma n^2 .
+\end{equation}
+
+We now turn to the second part and show that
+\begin{equation}\label{eq:J-far}
+ \tau_4(J)>\alpha n^2 .
+\end{equation}
+Suppose that this is not the case. Then there is an induced $C_4$-free graph $J'$ on $X$ with $|E(J)\triangle E(J')|\le\alpha n^2$. Let $H$ be the graph on $V(G)$ in which $H[X]=J'$, the set $Y$ is independent, and a vertex of $X$ and a vertex of $Y$ are adjacent if and only if they are adjacent in $G$. By~\eqref{eq:Y} and~\eqref{eq:J},
+\begin{equation}\label{eq:GH}
+ |E(G)\triangle E(H)|\le(\gamma+2\alpha)n^2\le3\alpha n^2 .
+\end{equation}
+Every four-element set which induces a copy of $C_4$ in $H$ and not in $G$ contains a pair of $E(G)\triangle E(H)$, and each pair is contained in at most $n^2$ four-element sets. By~\eqref{eq:GH} and the assumption $I_4(G)<\alpha n^4$, this gives $I_4(H)<4\alpha n^4$. As $H[X]$ is induced $C_4$-free, the independent set $Y$ meets every induced copy of $C_4$ in $H$, and Lemma~\ref{lem:trans} gives $\tau_4(H)\le Kn^{4/3}(4\alpha n^4)^{1/6}=K(4\alpha)^{1/6}n^2$. Combining this estimate with~\eqref{eq:GH} and~\eqref{eq:alpha-gamma}, we obtain
+\[
+ \tau_4(G)\le|E(G)\triangle E(H)|+\tau_4(H)\le \bigl(3\alpha+K(4\alpha)^{1/6}\bigr)n^2
+          \le\Bigl(\frac{3}{16}+\frac{4^{1/6}}{16}\Bigr)\varepsilon n^2<\varepsilon n^2,
+\]
+which contradicts the assumption on $G$. This proves~\eqref{eq:J-far}.
+
+Finally, we turn to the third part. By~\eqref{eq:J-far} the set $X$ is nonempty, so that $1\le k\le2^{14}\alpha^{-5}$, and $X_1,\dots,X_k$ is a partition of $V(J)$ into cliques. Moreover, $\tau_4(J)\le|X|^2$, since the graph on $X$ without edges is induced $C_4$-free. Hence we can apply Theorem~\ref{thm:cover} to $J$ with $\xi=\tau_4(J)/|X|^2$. Using~\eqref{eq:J-far}, $|X|\le n$ and~\eqref{eq:alpha-gamma}, we obtain
+\[
+ I_4(J)\ge c_1k^{-201}\tau_4(J)^{201}|X|^{4-2\cdot201}
+       \ge c_1\bigl(2^{14}\alpha^{-5}\bigr)^{-201}\alpha^{201}n^4=2\gamma n^4 .
+\]
+By~\eqref{eq:J}, at most $\gamma n^4$ four-element subsets of $X$ contain a pair of $E(J)\triangle E(G[X])$. Therefore
+\[
+ I_4(G)\ge I_4(G[X])\ge I_4(J)-\gamma n^4\ge\gamma n^4 ,
+\]
+which completes the proof of~\eqref{eq:three-bounds}.
+\end{proof}
+
+
+
+\section{Concluding remarks}\label{sec:remarks}
+
+Theorem~\ref{thm:main} shows that the induced removal lemma for $C_4$ holds with a polynomial bound. We have made no attempt to optimize the exponent $14568$, which in our proof is mainly determined by the bound $\log(2|V(U_p)|)\le7p^7$ in Lemma~\ref{lem:template} and by the number of cliques which arise in the proof of Theorem~\ref{thm:main}. The exponent in~\eqref{eq:main} cannot be smaller than $4$. To see this, fix $0<p\le1/2$ and let $G$ be a random graph on $n$ vertices in which every pair of vertices is an edge independently with probability $p$. Standard concentration inequalities show that, with probability tending to $1$ as $n\to\infty$,  $I_4(G)=(1+o(1))p^4(1-p)^2n^4/8$ and every pair of vertices is contained in at most $(1+o(1))p^3(1-p)^2n^2$ induced copies of $C_4$. Every induced copy of $C_4$ contains a pair which is changed when $G$ is made induced $C_4$-free, and so $\tau_4(G)\ge(1-o(1))pn^2/8$. Hence, for $\varepsilon=p/9$ and every sufficiently large $n$, there is a graph $G$ on $n$ vertices with $\tau_4(G)\ge\varepsilon n^2$ and $I_4(G)\le p^4n^4/8<821\,\varepsilon^4n^4$. It would be interesting to determine the smallest exponent for which~\eqref{eq:main} holds with some absolute constant $c>0$.
+
+The constant three in Lemma~\ref{lem:three} is best possible. To see this, consider the graph on thirteen vertices whose vertex set is partitioned into the four cliques
+\[
+ A=\{s,t,u,v\},\qquad B=\{b_1,b_2,b_3\},\qquad
+ C=\{c_1,c_2,c_3\},\qquad D=\{d_1,d_2,d_3\},
+\]
+in which the sets $S_x$ of neighbors in $A$ of the vertices $x\notin A$ are given by the table
+\[
+\begin{array}{c|ccc}
+i & S_{b_i} & S_{c_i} & S_{d_i}\\ \hline
+1 & \{s\} & \varnothing & \{t\}\\
+2 & \{s,u\} & \{s\} & \{s,t\}\\
+3 & \{s,t,u\} & \{s,t\} & \{s,t,v\}
+\end{array}
+\]
+and in which the edges between $B$, $C$ and $D$ are given by the matrices
+\[
+ M_{BC}=\begin{pmatrix}1&1&1\\0&1&0\\0&1&1\end{pmatrix},\qquad
+ M_{BD}=\begin{pmatrix}0&1&0\\0&0&0\\0&1&0\end{pmatrix},\qquad
+ M_{CD}=\begin{pmatrix}1&1&0\\0&1&0\\1&1&1\end{pmatrix}.
+\]
+Here the entry of $M_{BC}$ in row $i$ and column $j$ is $1$ if $b_ic_j$ is an edge and $0$ otherwise, and the matrices $M_{BD}$ and $M_{CD}$ are defined similarly. For each $i\in[3]$ the vertices $b_i,c_i,d_i$ induce a path in this order, and neither $S_{b_i}$ nor $S_{d_i}$ is contained in $S_{c_i}$. Hence these three paths give the proper intersections $\varnothing$, $\{s\}$ and $\{s,t\}$. It remains to check that the graph is induced $C_4$-free. For $x=t$ and for $x=d_3$, the common neighborhood of $x$ and each of its non-neighbors is a clique, so neither of these two vertices lies in an induced copy of $C_4$. After deleting $t$ and $d_3$, consider the order $v,u,b_2,s,b_3,b_1,c_2,c_1,c_3,d_1,d_2$. The later neighbors of every vertex form a clique, so the remaining graph is chordal and hence induced $C_4$-free.
+
+Corollary~\ref{cor:char} completes the characterization of the easily testable properties which are defined by a single forbidden induced subgraph. The problem of characterizing all easily testable hereditary graph properties remains open (see~\cite{AF,GS21,GS25}). In this direction we note that the argument in Section~\ref{sec:cover} is not specific to induced $C_4$-freeness. Apart from Lemma~\ref{lem:sample}, it only uses that every clique blow-up of the graph $U$ is induced $C_4$-free, that every induced $C_4$-free graph whose vertex set is partitioned into at most $k$ cliques can be turned into such a blow-up by changing few pairs, and that $\log|V(U)|$ is bounded by a polynomial in $k/\xi$. It would be interesting to find further hereditary properties which can be handled in this way.
+
+
+\section*{Acknowledgments}
+Yongchun Lu was partially supported by the Young Science and Technology Talent Cultivation Program for Doctoral Students of the China Association for Science and Technology (CAST).
+Ao Fan was supported by the Zhengzhou University Young Student Basic Research Projects (grant number ZDBJ202521).
+
+\section*{Use of generative AI}
+
+Generative AI tools were used to assist in discussing proof strategies, checking proofs, and improving exposition. The authors take responsibility for all content of the manuscript.
+
+
+
+
+\begin{thebibliography}{99}
+
+\bibitem{A02}
+N. Alon, \emph{Testing subgraphs in large graphs}, Random Structures Algorithms \textbf{21} (2002), no.~3--4, 359--370.
+
+\bibitem{ADLRY}
+N. Alon, R. A. Duke, H. Lefmann, V. R\"odl and R. Yuster, \emph{The algorithmic aspects of the regularity lemma}, J. Algorithms \textbf{16} (1994), no.~1, 80--109.
+
+\bibitem{AFKS}
+N. Alon, E. Fischer, M. Krivelevich and M. Szegedy, \emph{Efficient testing of large graphs}, Combinatorica \textbf{20} (2000), no.~4, 451--476.
+
+\bibitem{AF}
+N. Alon and J. Fox, \emph{Easily testable graph properties}, Combin. Probab. Comput. \textbf{24} (2015), no.~4, 646--657.
+
+\bibitem{AS04}
+N. Alon and A. Shapira, \emph{Testing subgraphs in directed graphs}, J. Comput. System Sci. \textbf{69} (2004), no.~3, 354--382.
+
+\bibitem{AS}
+N. Alon and A. Shapira, \emph{A characterization of easily testable induced subgraphs}, Combin. Probab. Comput. \textbf{15} (2006), no.~6, 791--805.
+
+\bibitem{AS08}
+N. Alon and A. Shapira, \emph{A characterization of the (natural) graph properties testable with one-sided error}, SIAM J. Comput. \textbf{37} (2008), no.~6, 1703--1727.
+
+\bibitem{BHHS}
+B. Barak, M. Hardt, T. Holenstein and D. Steurer, \emph{Subsampling mathematical relaxations and average-case complexity}, in Proceedings of the Twenty-Second Annual ACM--SIAM Symposium on Discrete Algorithms, SIAM, Philadelphia, PA, 2011, 512--531.
+
+\bibitem{Beh}
+F. A. Behrend, \emph{On sets of integers which contain no three terms in arithmetical progression}, Proc. Nat. Acad. Sci. U.S.A. \textbf{32} (1946), no.~12, 331--332.
+
+\bibitem{BCCFM}
+M. Bernasconi, M. Castiglioni, A. Celli, G. Farina and G. Malavolta, \emph{A subsampling theorem for constraint satisfaction problems with large arity}, arXiv:2608.00203, 2026.
+
+\bibitem{CF12}
+D. Conlon and J. Fox, \emph{Bounds for graph regularity and removal lemmas}, Geom. Funct. Anal. \textbf{22} (2012), no.~5, 1191--1256.
+
+\bibitem{CF}
+D. Conlon and J. Fox, \emph{Graph removal lemmas}, in Surveys in Combinatorics 2013, London Math. Soc. Lecture Note Ser. 409, Cambridge Univ. Press, Cambridge, 2013, 1--50.
+
+\bibitem{dJV}
+R. de Joannis de Verclos, \emph{Chordal graphs are easily testable}, arXiv:1902.06135, 2019.
+
+\bibitem{Fox}
+J. Fox, \emph{A new proof of the graph removal lemma}, Ann. of Math. (2) \textbf{174} (2011), no.~1, 561--579.
+
+\bibitem{Gis}
+L. Gishboliner, \emph{A characterization of easily testable induced digraphs and $k$-colored graphs}, European J. Combin. \textbf{103} (2022), Article~103516.
+
+\bibitem{GS19}
+L. Gishboliner and A. Shapira, \emph{Efficient removal without efficient regularity}, Combinatorica \textbf{39} (2019), no.~3, 639--658.
+
+\bibitem{GS21}
+L. Gishboliner and A. Shapira, \emph{Removal lemmas with polynomial bounds}, Int. Math. Res. Not. IMRN \textbf{2021}, no.~19, 14409--14444.
+
+\bibitem{GS25}
+L. Gishboliner and A. Shapira, \emph{Polynomial property testing}, Comput. Sci. Rev. \textbf{58} (2025), Article~100806.
+
+\bibitem{GGR}
+O. Goldreich, S. Goldwasser and D. Ron, \emph{Property testing and its connection to learning and approximation}, J. ACM \textbf{45} (1998), no.~4, 653--750.
+
+\bibitem{GR}
+O. Goldreich and D. Ron, \emph{On proximity-oblivious testing}, SIAM J. Comput. \textbf{40} (2011), no.~2, 534--566.
+
+\bibitem{Gow}
+W. T. Gowers, \emph{Lower bounds of tower type for Szemer\'edi's uniformity lemma}, Geom. Funct. Anal. \textbf{7} (1997), no.~2, 322--337.
+
+\bibitem{H}
+W. Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. \textbf{58} (1963), no.~301, 13--30.
+
+\bibitem{FKL}
+Y. Lu, A. Fan and L. Kang, \emph{Making every graph clustered}, arXiv:2612.12043, 2026.
+
+\bibitem{RSu}
+R. Rubinfeld and M. Sudan, \emph{Robust characterizations of polynomials with applications to program testing}, SIAM J. Comput. \textbf{25} (1996), no.~2, 252--271.
+
+\bibitem{RS}
+I. Z. Ruzsa and E. Szemer\'edi, \emph{Triple systems with no six points carrying three triangles}, in Combinatorics (Proc. Fifth Hungarian Colloq., Keszthely, 1976), Vol.~II, Colloq. Math. Soc. J\'anos Bolyai 18, North-Holland, Amsterdam, 1978, 939--945.
+
+\bibitem{Sz}
+E. Szemer\'edi, \emph{Regular partitions of graphs}, in Probl\`emes combinatoires et th\'eorie des graphes (Colloq. Internat. CNRS, Univ. Orsay, Orsay, 1976), Colloq. Internat. CNRS 260, CNRS, Paris, 1978, 399--401.
+
+\end{thebibliography}
+\end{document}
