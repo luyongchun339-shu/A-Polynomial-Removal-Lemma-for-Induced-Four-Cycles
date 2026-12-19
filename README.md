@@ -10,7 +10,7 @@ This repository contains the paper *A Polynomial Removal Lemma for Induced Four-
  
 **Theorem (polynomial removal lemma for induced C4).** There is an absolute constant $c > 0$ such that for every $0 < \varepsilon \le 1$, every $n$-vertex graph that is $\varepsilon$-far from being induced $C_4$-free contains at least
  
-$$c\,\varepsilon^{14568}\, n^4$$
+$$c\varepsilon^{14568} n^4$$
  
 induced copies of $C_4$ (the four-cycle).
  
