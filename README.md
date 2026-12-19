@@ -20,7 +20,7 @@ induced copies of $C_4$ (the four-cycle).
  
 ## The problem
  
-The induced removal lemma of Alon, Fischer, Krivelevich and Szegedy (2000) says that a graph that is $\varepsilon$-far from being induced $H$-free contains $\delta_H(\varepsilon)\, n^{|V(H)|}$ induced copies of $H$. In general, $1/\delta_H(\varepsilon)$ is of tower type. Alon asked for which graphs $H$ the bound can be taken polynomial in $\varepsilon$.
+The induced removal lemma of Alon, Fischer, Krivelevich and Szegedy (2000) says that a graph that is $\varepsilon$-far from being induced $H$-free contains $\delta_H(\varepsilon)n^{|V(H)|}$ induced copies of $H$. In general, $1/\delta_H(\varepsilon)$ is of tower type. Alon asked for which graphs $H$ the bound can be taken polynomial in $\varepsilon$.
  
 - **Alon and Shapira (2006)** showed that a polynomial bound is possible only if $H$ or its complement is $P_2$, $P_3$, $P_4$ or $C_4$. They also proved polynomial bounds for $P_2$ and $P_3$.
 - **Alon and Fox (2015)** proved a polynomial bound for $P_4$.
